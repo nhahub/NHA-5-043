@@ -47,7 +47,11 @@ app.use(
           "https://picsum.photos",
           "https://fastly.picsum.photos",
         ],
-        "frame-src": ["'self'", "https://maps.google.com", "https://www.google.com"],
+        "frame-src": [
+          "'self'",
+          "https://maps.google.com",
+          "https://www.google.com",
+        ],
       },
     },
   }),

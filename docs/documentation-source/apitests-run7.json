@@ -1,0 +1,14 @@
+{
+  "runAt": "2026-12-06T11:16:38.176Z",
+  "base": "http://localhost:5000/api/v1",
+  "results": [
+    {
+      "id": "TC-18",
+      "area": "Stadiums",
+      "title": "Open a not-approved stadium from the public page",
+      "expected": "404 (hidden until approved)",
+      "actual": "404: No venue found with that ID (\"Zamalek Padel Room\", rejected)",
+      "pass": true
+    }
+  ]
+}

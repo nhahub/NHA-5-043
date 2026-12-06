@@ -1,0 +1,22 @@
+{
+  "runAt": "2026-12-06T11:14:48.398Z",
+  "base": "http://localhost:5000/api/v1",
+  "results": [
+    {
+      "id": "TC-39",
+      "area": "Contact",
+      "title": "Send a Contact us message with missing fields",
+      "expected": "400 + a message per field",
+      "actual": "400: Name is required, Phone must be a valid Egyptian mobile number, Message is required",
+      "pass": true
+    },
+    {
+      "id": "TC-40",
+      "area": "Security",
+      "title": "Rate limit: more than 5 Contact us requests in 15 minutes",
+      "expected": "6th request gets 429",
+      "actual": "status codes: 400, 400, 400, 400, 429, You've sent several messages already. Please wait a few minutes before sending another.",
+      "pass": true
+    }
+  ]
+}

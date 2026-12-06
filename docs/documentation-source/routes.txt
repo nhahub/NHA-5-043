@@ -1,0 +1,67 @@
+POST    /auth/signup                                public  auth.route.js
+POST    /auth/login                                 public  auth.route.js
+POST    /auth/forgotPassword                        public  auth.route.js
+POST    /auth/verifyResetCode                       public  auth.route.js
+POST    /auth/resetPassword                         public  auth.route.js
+POST    /auth/refresh                               public  auth.route.js
+POST    /auth/logout                                any signed in  auth.route.js
+GET     /venues                                     public  venue.route.js
+GET     /venues/my                                  OWNER  venue.route.js
+GET     /venues/admin/all                           ADMIN  venue.route.js
+GET     /venues/{id}                                public  venue.route.js
+POST    /venues                                     OWNER  venue.route.js
+PATCH   /venues/{id}/pause                          OWNER  venue.route.js
+PATCH   /venues/{id}/resume                         OWNER  venue.route.js
+DELETE  /venues/{id}                                OWNER  venue.route.js
+PATCH   /venues/{id}/approve                        ADMIN  venue.route.js
+PATCH   /venues/{id}/reject                         ADMIN  venue.route.js
+GET     /bookings/venues/{id}/slots                 public  booking.route.js
+GET     /bookings/checkout                          any signed in  booking.route.js
+POST    /bookings                                   PLAYER  booking.route.js
+GET     /bookings/my                                PLAYER  booking.route.js
+GET     /bookings/venue/{venueId}                   OWNER/ADMIN  booking.route.js
+PATCH   /bookings/{id}/status                       OWNER/ADMIN  booking.route.js
+GET     /bookings/{id}                              any signed in  booking.route.js
+GET     /users/profile                              any signed in  user.route.js
+PATCH   /users/profile                              any signed in  user.route.js
+PATCH   /users/profile/changePassword               any signed in  user.route.js
+DELETE  /users/profile/deleteMe                     any signed in  user.route.js
+POST    /users/profile/picture                      any signed in  user.route.js
+DELETE  /users/profile/picture                      any signed in  user.route.js
+GET     /owners/overview                            OWNER  owner.route.js
+GET     /owners/bookings                            OWNER  owner.route.js
+GET     /owners/bookings/{id}                       OWNER  owner.route.js
+PATCH   /owners/bookings/{id}/status                OWNER  owner.route.js
+GET     /owners/availability                        OWNER  owner.route.js
+POST    /owners/venues/{id}/blocks                  OWNER  owner.route.js
+DELETE  /owners/blocks/{id}                         OWNER  owner.route.js
+GET     /owners/earnings                            OWNER  owner.route.js
+GET     /owners/venues                              OWNER  owner.route.js
+PATCH   /owners/venues/{id}/pause                   OWNER  owner.route.js
+PATCH   /owners/venues/{id}/resume                  OWNER  owner.route.js
+DELETE  /owners/venues/{id}                         OWNER  owner.route.js
+POST    /owners/venues                              OWNER  owner.route.js
+GET     /owners/venues/{id}                         OWNER  owner.route.js
+PATCH   /owners/venues/{id}                         OWNER  owner.route.js
+POST    /owners/venues/{id}/photos                  OWNER  owner.route.js
+DELETE  /owners/venues/{id}/photos/{photoId}        OWNER  owner.route.js
+GET     /admins/overview                            ADMIN  admin.route.js
+GET     /admins/users                               ADMIN  admin.route.js
+PATCH   /admins/users/{id}/suspend                  ADMIN  admin.route.js
+PATCH   /admins/users/{id}/restore                  ADMIN  admin.route.js
+GET     /admins/venues                              ADMIN  admin.route.js
+GET     /admins/venues/{id}                         ADMIN  admin.route.js
+PATCH   /admins/venues/{id}/approve                 ADMIN  admin.route.js
+PATCH   /admins/venues/{id}/reject                  ADMIN  admin.route.js
+GET     /admins/bookings                            ADMIN  admin.route.js
+GET     /admins/bookings/{id}                       ADMIN  admin.route.js
+GET     /admins/messages                            ADMIN  admin.route.js
+PATCH   /admins/messages/{id}                       ADMIN  admin.route.js
+DELETE  /admins/messages/{id}                       ADMIN  admin.route.js
+GET     /favorites                                  PLAYER  favorite.route.js
+POST    /favorites/{venueId}                        PLAYER  favorite.route.js
+DELETE  /favorites/{venueId}                        PLAYER  favorite.route.js
+GET     /reviews/venue/{venueId}                    public  review.route.js
+POST    /reviews/venue/{venueId}                    PLAYER  review.route.js
+DELETE  /reviews/venue/{venueId}                    PLAYER  review.route.js
+POST    /contact                                    public  contact.route.js

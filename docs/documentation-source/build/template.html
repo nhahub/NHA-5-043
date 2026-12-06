@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>El3abha – Project Documentation</title>
+<link rel="stylesheet" href="style.css">
+<script src="../tools/node_modules/mermaid/dist/mermaid.min.js"></script>
+<script src="usecase.js"></script>
+<script src="dfd.js"></script>
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<section class="cover">
+  <div class="brand"><img src="img/el3abha-logo.png" alt="El3abha logo"></div>
+  <div class="title">
+    <div class="t1">El3abha</div>
+    <div class="t2">Sports Venue Discovery &amp; Booking Platform</div>
+    <div class="t3">Project Documentation</div>
+  </div>
+  <div class="bar"></div>
+  <table class="kv">
+    <tr><th>Initiative</th><td>Digital Egypt Pioneers Initiative (DEPI), Round 5</td></tr>
+    <tr><th>Track</th><td>React Front End Web Development</td></tr>
+    <tr><th>Group</th><td>ALX5_SWD2_S1</td></tr>
+    <tr><th>Instructor</th><td>Abdelwahab Mohamed</td></tr>
+    <tr><th>Team Leader</th><td>Omar Gamal</td></tr>
+    <tr><th>Main repository</th><td>github.com/omar-gamal18/El3abha</td></tr>
+    <tr><th>Frontend repository</th><td>github.com/habiba-mahfouz/El3abha</td></tr>
+    <tr><th>Document date</th><td>6 December 2026</td></tr>
+  </table>
+  <table class="team">
+    <thead><tr><th>Team member</th><th>Role</th></tr></thead>
+    <tr><td>Omar Gamal</td><td>Team Leader · Backend Developer</td></tr>
+    <tr><td>Ahmed Arafa</td><td>Backend Developer</td></tr>
+    <tr><td>Youssef Wageh</td><td>Frontend Developer · Authentication</td></tr>
+    <tr><td>Habiba Mohamed</td><td>Frontend Developer · Player UI &amp; UX</td></tr>
+    <tr><td>Farah Shabaan</td><td>Frontend Developer · Admin Console</td></tr>
+    <tr><td>Rewan Tarek</td><td>Frontend Developer · Owner Workspace</td></tr>
+  </table>
+  <div class="foot">Prepared following the DEPI “Project Documentation Guidelines” (Round 5).</div>
+</section>
+
+<!-- ============================ TOC ============================ -->
+<section class="pb">
+  <h2 style="font-size:18pt;color:var(--ink);margin-top:0;border-bottom:3px solid var(--blue);padding-bottom:6pt">Table of Contents</h2>
+  <div class="toc"><!--TOC--></div>
+</section>
+
+<!-- ============================ 1 ============================ -->
+<h1 data-toc="1. Project Planning &amp; Management"><span class="num">1.</span>Project Planning &amp; Management</h1>
+
+<h2 data-toc="1.1 Project Proposal">1.1 Project Proposal</h2>
+<h3>Overview</h3>
+<p><strong>El3abha</strong> is a web platform for booking sports venues in Egypt. Players find football pitches and padel, basketball, tennis, squash and volleyball courts, see which hours are free on a given day, and book a slot by paying a <strong>20% deposit through InstaPay</strong> and uploading the transfer receipt. Stadium owners publish their venues, set opening hours, block times, and confirm or reject booking requests from their own workspace. An administrator reviews every new stadium before players can see it, and moderates users, bookings and support messages.</p>
+
+<h3>The problem</h3>
+<p>Today a player often has to go to the venue just to check which hours are open, only to find that the time is already booked. There is no clear list of nearby courts with their prices and photos, so venues are hard to find, especially for students and newcomers who have moved to a new city and do not yet know people or places to play. Owners, on the other side, have no simple online way to publish their courts and receive booking requests.</p>
+
+<h3>Objectives</h3>
+<ol>
+  <li>Put stadiums, prices, photos, facilities, location and <strong>live free slots</strong> in one place, searchable by sport, city, price, rating and facilities.</li>
+  <li>Let players request a slot online and secure it with a deposit, while making it <strong>impossible for two active bookings to take the same slot</strong>.</li>
+  <li>Give owners a workspace to manage listings, availability, booking requests and earnings.</li>
+  <li>Keep listings trustworthy: <strong>no stadium is public until an admin approves it</strong>, and an approved stadium goes back to review if its location changes.</li>
+  <li>Protect every role-specific action with authentication, role checks, input validation and secure HTTP defaults.</li>
+</ol>
+
+<h3>Scope</h3>
+<table>
+  <thead><tr><th style="width:50%">In scope (delivered)</th><th>Out of scope (current version)</th></tr></thead>
+  <tr><td>
+    <ul style="margin:0">
+      <li>Accounts for Players and Stadium Owners; admins are promoted with a server script</li>
+      <li>Login with JWT access token + refresh cookie; password reset by e-mailed 6-digit code</li>
+      <li>Public stadium discovery with filters, search, sorting and pagination</li>
+      <li>Stadium details with photos, facilities, map, ratings and reviews</li>
+      <li>Slot availability, checkout summary, booking with InstaPay receipt upload</li>
+      <li>Booking history, favorites, reviews, profile and profile picture</li>
+      <li>Owner workspace: listings, stadium editor, availability &amp; blocked times, bookings, earnings, CSV export</li>
+      <li>Admin console: overview, users &amp; owners, stadium approvals, bookings, Contact us messages</li>
+      <li>REST API with Swagger documentation</li>
+    </ul>
+  </td><td>
+    <ul style="margin:0">
+      <li>Online payment gateway (the deposit is an InstaPay transfer that the owner verifies from the receipt)</li>
+      <li>Real-time notifications (suggested by the instructor, see 2.2)</li>
+      <li>Cancellation by the player (the <code>cancelled</code> status exists in the database but no screen or endpoint uses it yet)</li>
+      <li>Native mobile apps (the web app is responsive instead)</li>
+      <li>A stable public deployment (see 4.17)</li>
+    </ul>
+  </td></tr>
+</table>
+
+<h3>User roles</h3>
+<table>
+  <thead><tr><th style="width:18%">Role</th><th>What they can do</th></tr></thead>
+  <tr><td><strong>Guest</strong></td><td>Browse and filter approved stadiums, open details and free slots, read reviews, send a Contact us message, sign up.</td></tr>
+  <tr><td><strong>Player</strong></td><td>Everything a guest can do, plus book slots, see booking history, keep favorites, rate stadiums they played at, manage the profile.</td></tr>
+  <tr><td><strong>Stadium Owner</strong></td><td>Add and edit stadiums (each goes to admin review), pause/resume/delete them, set hours and block times, confirm or reject bookings, see the overview and earnings.</td></tr>
+  <tr><td><strong>Admin</strong></td><td>Approve or reject stadiums, suspend or restore accounts, monitor all bookings, handle Contact us messages, see platform statistics. Admin accounts cannot be created from the website.</td></tr>
+</table>
+
+<h2 data-toc="1.2 Project Plan">1.2 Project Plan</h2>
+<p>The plan follows the DEPI deadline for each deliverable (planning, literature review and requirements by 16 Oct; analysis &amp; design by 6 Nov; implementation by 30 Nov; testing, presentation and reports by 4 Dec 2026). Backend and frontend work ran in parallel: the frontend team first built the screens on mock data, while the backend team built the API, and the screens were then connected to the real API.</p>
+<div class="diagram">
+<pre class="mermaid">
+gantt
+  dateFormat YYYY-MM-DD
+  axisFormat %d %b
+  tickInterval 1week
+  section Planning
+  Proposal, scope and team roles          :done, a1, 2026-10-02, 2026-10-15
+  Literature review                       :done, a2, 2026-10-09, 2026-10-16
+  Requirements gathering                  :done, a3, 2026-10-09, 2026-10-16
+  section Design
+  UI/UX wireframes and mockups (Figma)    :done, b1, 2026-10-09, 2026-11-06
+  Database and API design                 :done, b2, 2026-10-16, 2026-11-06
+  section Backend
+  Project setup and Prisma schema         :done, c1, 2026-10-20, 2026-10-27
+  Auth, users, stadiums, bookings         :done, c2, 2026-10-24, 2026-11-20
+  Owner, admin, favorites, reviews, contact, security :done, c3, 2026-11-01, 2026-11-30
+  Swagger API documentation               :done, c4, 2026-11-15, 2026-12-04
+  section Frontend
+  Auth pages and player pages             :done, d1, 2026-10-23, 2026-11-30
+  Owner workspace and admin console       :done, d2, 2026-10-30, 2026-11-30
+  section Integration and QA
+  Connect screens to the API              :done, e1, 2026-11-27, 2026-12-04
+  Testing and bug fixing                  :done, e2, 2026-11-23, 2026-12-04
+  section Delivery
+  Documentation and presentation          :active, f1, 2026-11-27, 2026-12-06
+</pre>
+</div>
+<p class="small" style="text-align:center;margin-top:-2pt">Figure 1 – Project timeline (Gantt chart).</p>
+
+<h3>Milestones and deliverables</h3>
+<table>
+  <thead><tr><th>#</th><th>Milestone</th><th>Target date</th><th>Deliverables</th></tr></thead>
+  <tr><td>M1</td><td>Proposal submitted</td><td class="nowrap">16 Oct 2026</td><td>Project proposal, team roles, plan, risks, KPIs, requirements</td></tr>
+  <tr><td>M2</td><td>Design complete</td><td class="nowrap">6 Nov 2026</td><td>Figma wireframes and mockups, ERD, architecture, API design</td></tr>
+  <tr><td>M3</td><td>Backend feature-complete</td><td class="nowrap">30 Nov 2026</td><td>REST API (67 endpoints), database migrations, seed data</td></tr>
+  <tr><td>M4</td><td>Integrated system</td><td class="nowrap">4 Dec 2026</td><td>Frontend connected to the API, Swagger docs, tested build</td></tr>
+  <tr><td>M5</td><td>Final delivery</td><td class="nowrap">6 Dec 2026</td><td>This documentation, README, presentation, infographic</td></tr>
+</table>
+
+<h3>Resource allocation</h3>
+<table>
+  <thead><tr><th style="width:22%">Resource</th><th>Allocation</th></tr></thead>
+  <tr><td>Backend team (2)</td><td>Omar Gamal, Ahmed Arafa: API, database, security, e-mail and file storage integration, API documentation.</td></tr>
+  <tr><td>Frontend team (4)</td><td>Youssef Wageh, Habiba Mohamed, Farah Shabaan, Rewan Tarek: one functional area each (auth, player, admin, owner) plus Figma design.</td></tr>
+  <tr><td>Design</td><td>Figma for wireframes, high-fidelity mockups and responsive (tablet/mobile) layouts.</td></tr>
+  <tr><td>Development</td><td>Node.js, React, PostgreSQL, Prisma, GitHub; Swagger UI for API exploration.</td></tr>
+  <tr><td>Cloud services</td><td>Cloudinary (photo and receipt storage), Resend (transactional e-mail).</td></tr>
+</table>
+
+<h2 data-toc="1.3 Task Assignment &amp; Roles">1.3 Task Assignment &amp; Roles</h2>
+<table>
+  <thead><tr><th style="width:17%">Member</th><th style="width:19%">Role / area</th><th>Responsibilities</th></tr></thead>
+  <tr><td><strong>Omar Gamal</strong></td><td>Team Leader · Backend</td><td>Project and folder structure; database design and Prisma schema; Authentication (sign-up, login, access/refresh tokens, password reset); User &amp; profile module; Venue module; Booking module (slots, checkout, receipts, double-booking protection); sending e-mails with Resend; uploading photos and receipts to Cloudinary; Swagger API documentation; reviewing teammates’ pull requests.</td></tr>
+  <tr><td><strong>Ahmed Arafa</strong></td><td>Backend</td><td>Admin module; Owner module (overview, listings, availability and blocked times, bookings, earnings); Favorites; Reviews; Contact us; security middleware (helmet, rate limiting); API features (filtering, search, sorting, pagination, field selection); database seed scripts.</td></tr>
+  <tr><td><strong>Youssef Wageh</strong></td><td>Frontend · Authentication</td><td>Auth pages (Choose role, Sign up, Sign in, Forgot password, Verify OTP, Reset password), registration flow, password-reset views and JWT integration.</td></tr>
+  <tr><td><strong>Habiba Mohamed</strong></td><td>Frontend · Player UI &amp; UX</td><td>Player pages (Home, Explore stadiums, Stadium details, Booking, Booking history, Favorites, Profile, Contact us), the booking flow, and the Figma UI design.</td></tr>
+  <tr><td><strong>Farah Shabaan</strong></td><td>Frontend · Admin Console</td><td>All admin pages: Overview, Users &amp; owners tables, Stadium approvals (review queue), Bookings, Messages.</td></tr>
+  <tr><td><strong>Rewan Tarek</strong></td><td>Frontend · Owner Workspace</td><td>All owner pages: Overview, Stadium listings, Stadium editor, Availability (slot calendar), Bookings, Earnings; Figma wireframes.</td></tr>
+</table>
+
+<h2 data-toc="1.4 Risk Assessment &amp; Mitigation Plan">1.4 Risk Assessment &amp; Mitigation Plan</h2>
+<p>Likelihood (L) and impact (I) are rated Low / Medium / High. The status column records what actually happened during the project.</p>
+<table class="compact">
+  <thead><tr><th style="width:4%">#</th><th style="width:24%">Risk</th><th class="c" style="width:5%">L</th><th class="c" style="width:5%">I</th><th>Mitigation</th><th style="width:15%">Status</th></tr></thead>
+  <tr><td>R1</td><td>Two players book the same stadium at the same time (double booking)</td><td class="c">H</td><td class="c">H</td><td>Availability check before saving, plus a database unique index on (stadium, date, start time) so the second insert fails and the player gets a clear 409 message.</td><td><span class="badge done">Occurred · fixed</span><br><span class="small">see BUG-01</span></td></tr>
+  <tr><td>R2</td><td>Wrong or fake stadium listings (wrong phone, address or photos)</td><td class="c">M</td><td class="c">H</td><td>Every new stadium starts as <em>pending</em> and is hidden until an admin approves it; changing the location of an approved stadium sends it back to review; rejection requires a reason.</td><td><span class="badge done">Mitigated</span></td></tr>
+  <tr><td>R3</td><td>Fake or wrong deposit receipts</td><td class="c">M</td><td class="c">M</td><td>Bookings stay <em>pending</em> until the owner checks the receipt; the owner can reject with a reason, which frees the slot.</td><td><span class="badge done">Mitigated</span></td></tr>
+  <tr><td>R4</td><td>Hosting / deployment problems</td><td class="c">M</td><td class="c">H</td><td>Keep a complete local setup (README, <code>.env.example</code>, migrations, seed data) so the system can always be demonstrated; retry deployment with a working configuration.</td><td><span class="badge warn">Occurred · open</span><br><span class="small">see 4.17</span></td></tr>
+  <tr><td>R5</td><td>Frontend and backend built in separate repositories drift apart</td><td class="c">M</td><td class="c">M</td><td>One API contract documented in Swagger; a single API client and mappers on the frontend translate API data to what the screens expect.</td><td><span class="badge done">Mitigated</span></td></tr>
+  <tr><td>R6</td><td>Secrets leak (JWT secrets, Cloudinary and Resend keys, DB password)</td><td class="c">L</td><td class="c">H</td><td><code>.env</code> is git-ignored; only <code>.env.example</code> with empty values is committed.</td><td><span class="badge done">Mitigated</span></td></tr>
+  <tr><td>R7</td><td>Spam or brute force on public endpoints</td><td class="c">M</td><td class="c">M</td><td>Rate limiting on the public Contact us form (5 messages / 15 min per IP); generic login and password-reset messages so attackers cannot discover accounts.</td><td><span class="badge done">Mitigated</span></td></tr>
+  <tr><td>R8</td><td>Tight DEPI schedule / member unavailability</td><td class="c">M</td><td class="c">M</td><td>Clear ownership of one module per member, work submitted through GitHub pull requests, mock data so the frontend never waits for the backend.</td><td><span class="badge done">Managed</span></td></tr>
+  <tr><td>R9</td><td>External service failure (Cloudinary, Resend)</td><td class="c">L</td><td class="c">M</td><td>Upload errors return a clean error; when creating a stadium, a booking or a profile picture, the uploaded files are deleted again if saving fails; Contact us messages are always stored even if the notification e-mail fails.</td><td><span class="badge info">Accepted</span></td></tr>
+</table>
+
+<h2 data-toc="1.5 KPIs (Key Performance Indicators)">1.5 KPIs (Key Performance Indicators)</h2>
+<p>Measured values come from the local test run on 6 Dec 2026 (section 6). KPIs that need real users or a public deployment are targets for after launch.</p>
+<table class="compact">
+  <thead><tr><th style="width:22%">KPI</th><th style="width:25%">Target</th><th>How it is measured</th><th style="width:22%">Current value</th></tr></thead>
+  <tr><td>API response time</td><td>p95 &lt; 500 ms for read endpoints</td><td>100 sequential requests per endpoint against the local server</td><td><!--BENCHSUMMARY--></td></tr>
+  <tr><td>Booking integrity</td><td>0 duplicate active bookings for the same slot</td><td>Database unique index + test {{T:TC-24}} (book an already-booked slot)</td><td><span class="badge pass">0 duplicates possible</span></td></tr>
+  <tr><td>Test pass rate</td><td>100% of documented API test cases</td><td>API test script (section 6.2)</td><td><!--PASSRATE--></td></tr>
+  <tr><td>Access control coverage</td><td>Every non-public endpoint requires a valid token and the right role</td><td>Route review (4.15) + tests {{T:TC-10}} to {{T:TC-13}}</td><td><span class="badge pass"><!--PROTECTED--></span></td></tr>
+  <tr><td>Moderation turnaround</td><td>New stadiums reviewed within 24 hours</td><td>Time between stadium creation and approval/rejection</td><td><span class="badge info">After launch</span></td></tr>
+  <tr><td>System uptime</td><td>≥ 99% per month</td><td>Monitoring of <code>/api/v1/health</code></td><td><span class="badge info">After deployment</span></td></tr>
+  <tr><td>User adoption</td><td>Growth in approved stadiums and weekly bookings</td><td>Admin overview statistics</td><td><span class="badge info">After launch</span></td></tr>
+</table>
+
+<!-- ============================ 2 ============================ -->
+<h1 data-toc="2. Literature Review"><span class="num">2.</span>Literature Review</h1>
+
+<h2 data-toc="2.1 Feedback &amp; Evaluation">2.1 Feedback &amp; Evaluation</h2>
+<p>Our instructor, <strong>Abdelwahab Mohamed</strong>, followed the project during the round and reviewed it with the team.</p>
+<ul>
+  <li><strong>Positive feedback:</strong> he liked that the team built its <strong>own backend</strong> (a real REST API with a database) on top of what the React Front End track requires, instead of relying only on mock data.</li>
+  <li><strong>Encouragement and guidance:</strong> he encouraged the team to keep going and guided us on backend questions whenever we needed help.</li>
+  <li><strong>Suggested direction:</strong> add <strong>notifications</strong>, and use <strong>WebSockets</strong> so that updates appear instantly without refreshing the page.</li>
+</ul>
+
+<h2 data-toc="2.2 Suggested Improvements">2.2 Suggested Improvements</h2>
+<table class="compact">
+  <thead><tr><th style="width:4%">#</th><th style="width:27%">Improvement</th><th style="width:15%">Source</th><th>Benefit / how</th></tr></thead>
+  <tr><td>1</td><td>Real-time updates with WebSockets</td><td>Instructor</td><td>Push events (new booking request, booking confirmed/rejected, stadium approved) to the open page immediately, e.g. with Socket.IO, instead of waiting for a refresh.</td></tr>
+  <tr><td>2</td><td>Notification center</td><td>Instructor</td><td>Store notifications per user (in-app list + optional e-mail), so owners never miss a request and players know when they are confirmed.</td></tr>
+  <tr><td>3</td><td>Automated tests</td><td>Team</td><td>Unit and integration tests (e.g. Jest + Supertest) run on every pull request.</td></tr>
+  <tr><td>4</td><td>Stable deployment with CI/CD</td><td>Team</td><td>Finish the hosting setup (see 4.17) and deploy automatically from the <code>main</code> branch.</td></tr>
+  <tr><td>5</td><td>End old sessions after a password change</td><td>Team (QA)</td><td>Store the password-change time and reject tokens issued before it (see BUG-02).</td></tr>
+  <tr><td>6</td><td>Player cancellation and refund policy</td><td>Team</td><td>Use the existing <code>cancelled</code> status with clear deadlines.</td></tr>
+  <tr><td>7</td><td>Online payment</td><td>Team</td><td>Pay the deposit through a payment gateway so the owner no longer checks receipts by hand.</td></tr>
+  <tr><td>8</td><td>Arabic interface (RTL)</td><td>Team</td><td>Reach more players and owners in Egypt.</td></tr>
+</table>
+
+<h2 data-toc="2.3 Final Grading Criteria">2.3 Final Grading Criteria</h2>
+<p>The DEPI guidelines state that the final grade is based on <strong>documentation, implementation, testing and presentation</strong>. The mark breakdown has not been announced to the team yet; this table will be completed when it is published.</p>
+<table class="compact avoid">
+  <thead><tr><th>Component</th><th>What is evaluated</th><th class="c" style="width:16%">Weight</th></tr></thead>
+  <tr><td>Documentation</td><td>This document, README, API documentation, infographic</td><td class="c">To be announced</td></tr>
+  <tr><td>Implementation</td><td>Source code quality, features, version control</td><td class="c">To be announced</td></tr>
+  <tr><td>Testing</td><td>Test plan, test cases, bug reports</td><td class="c">To be announced</td></tr>
+  <tr><td>Presentation</td><td>Final presentation, demo, each member’s contribution</td><td class="c">To be announced</td></tr>
+</table>
+
+<!-- ============================ 3 ============================ -->
+<h1 data-toc="3. Requirements Gathering"><span class="num">3.</span>Requirements Gathering</h1>
+
+<h2 data-toc="3.1 Stakeholder Analysis">3.1 Stakeholder Analysis</h2>
+<table>
+  <thead><tr><th style="width:17%">Stakeholder</th><th style="width:30%">Interest</th><th>Needs from the system</th><th class="c" style="width:10%">Influence</th></tr></thead>
+  <tr><td><strong>Players</strong></td><td>Find a free pitch quickly and be sure the slot is theirs</td><td>Search &amp; filters, real free slots, clear prices and deposit, booking status, history, reviews</td><td class="c">High</td></tr>
+  <tr><td><strong>Stadium owners</strong></td><td>Fill empty hours and keep control of their schedule</td><td>Easy listing, opening hours, blocking times, request review with receipts, earnings overview</td><td class="c">High</td></tr>
+  <tr><td><strong>Platform admin</strong></td><td>Keep listings and users trustworthy</td><td>Approval queue, suspend/restore accounts, view all bookings, support inbox, statistics</td><td class="c">High</td></tr>
+  <tr><td><strong>Guests</strong></td><td>Explore before signing up</td><td>Public browsing, details, reviews, Contact us</td><td class="c">Medium</td></tr>
+  <tr><td><strong>Project team</strong></td><td>Deliver a working, maintainable system on time</td><td>Clear API contract, modular code, documented setup</td><td class="c">High</td></tr>
+  <tr><td><strong>DEPI instructor &amp; evaluators</strong></td><td>Assess the project</td><td>Working demo, documentation, testing evidence, clear contributions</td><td class="c">High</td></tr>
+</table>
+
+<h2 data-toc="3.2 User Stories &amp; Use Cases">3.2 User Stories &amp; Use Cases</h2>
+<table>
+  <thead><tr><th style="width:7%">ID</th><th style="width:44%">User story</th><th>Acceptance criteria</th></tr></thead>
+  <tr><td>US-01</td><td>As a <strong>guest</strong>, I want to browse and filter stadiums by sport, city, price, rating and facilities, so that I find a suitable venue.</td><td>Only approved, active stadiums are listed; filters and sorting change the results; results are paginated.</td></tr>
+  <tr><td>US-02</td><td>As a <strong>guest</strong>, I want to see a stadium’s photos, facilities, map, reviews and the free slots for a date.</td><td>Past, booked and blocked slots are shown as unavailable.</td></tr>
+  <tr><td>US-03</td><td>As a <strong>visitor</strong>, I want to sign up as a Player or a Stadium Owner.</td><td>Valid name, e-mail, Egyptian mobile number and password (8–20 chars, letters and digits) are required; e-mails are unique.</td></tr>
+  <tr><td>US-04</td><td>As a <strong>user</strong>, I want to reset my password if I forget it.</td><td>A 6-digit code is e-mailed, is valid for 10 minutes and works once.</td></tr>
+  <tr><td>US-05</td><td>As a <strong>player</strong>, I want to book a free slot and pay a deposit, so that the slot is held for me.</td><td>Checkout shows total, 20% deposit and the owner’s InstaPay address; the booking needs a receipt (JPG/PNG/PDF ≤ 10 MB); it is created as <em>pending</em>.</td></tr>
+  <tr><td>US-06</td><td>As a <strong>player</strong>, I want to see my bookings grouped as upcoming, pending, completed and rejected.</td><td>Counts per tab; rejected bookings show the owner’s reason.</td></tr>
+  <tr><td>US-07</td><td>As a <strong>player</strong>, I want to save favorite stadiums.</td><td>Heart button adds/removes; a stadium can be saved once.</td></tr>
+  <tr><td>US-08</td><td>As a <strong>player</strong>, I want to rate a stadium I played at.</td><td>Allowed only after a confirmed booking has ended; one review per stadium (can be edited or deleted); rating 1–5, comment ≤ 500 chars.</td></tr>
+  <tr><td>US-09</td><td>As an <strong>owner</strong>, I want to add a stadium with photos, price, slot length, hours, facilities and location.</td><td>At least 1 and at most 10 photos; the stadium is <em>pending</em> until approved.</td></tr>
+  <tr><td>US-10</td><td>As an <strong>owner</strong>, I want to block a time range (maintenance, private event).</td><td>Blocked slots cannot be booked; blocks can be removed.</td></tr>
+  <tr><td>US-11</td><td>As an <strong>owner</strong>, I want to confirm or reject a pending booking after checking the receipt.</td><td>Only pending bookings can change; rejecting needs a reason and frees the slot.</td></tr>
+  <tr><td>US-12</td><td>As an <strong>owner</strong>, I want to see my earnings and export my bookings.</td><td>Totals from confirmed bookings, deposits received, amounts to collect at the venue; CSV download.</td></tr>
+  <tr><td>US-13</td><td>As an <strong>admin</strong>, I want to approve or reject new stadiums.</td><td>Rejection requires a reason that the owner sees; approved stadiums become public.</td></tr>
+  <tr><td>US-14</td><td>As an <strong>admin</strong>, I want to suspend or restore an account.</td><td>Suspended users cannot use the API; suspending an owner pauses their stadiums; admins cannot be suspended.</td></tr>
+  <tr><td>US-15</td><td>As an <strong>admin</strong>, I want to read and resolve Contact us messages.</td><td>Messages can be marked new, read or resolved, and deleted.</td></tr>
+</table>
+
+<h3>Use cases</h3>
+<table class="compact">
+  <thead><tr><th style="width:9%">ID</th><th>Use case</th><th style="width:22%">Actor(s)</th><th style="width:14%">Stories</th></tr></thead>
+  <tr><td>UC-01</td><td>Browse, search and filter stadiums</td><td>Guest, Player</td><td>US-01</td></tr>
+  <tr><td>UC-02</td><td>View stadium details and free slots</td><td>Guest, Player</td><td>US-02</td></tr>
+  <tr><td>UC-03</td><td>Sign up / log in / reset password</td><td>Guest, all users</td><td>US-03, US-04</td></tr>
+  <tr><td>UC-04</td><td>Book a slot with an InstaPay deposit</td><td>Player</td><td>US-05</td></tr>
+  <tr><td>UC-05</td><td>Manage favorites and reviews</td><td>Player</td><td>US-07, US-08</td></tr>
+  <tr><td>UC-06</td><td>Manage stadium listings</td><td>Owner</td><td>US-09</td></tr>
+  <tr><td>UC-07</td><td>Manage availability and blocked times</td><td>Owner</td><td>US-10</td></tr>
+  <tr><td>UC-08</td><td>Review a booking request</td><td>Owner (Admin can also)</td><td>US-11</td></tr>
+  <tr><td>UC-09</td><td>Approve or reject a stadium</td><td>Admin</td><td>US-13</td></tr>
+  <tr><td>UC-10</td><td>Suspend / restore an account</td><td>Admin</td><td>US-14</td></tr>
+  <tr><td>UC-11</td><td>Send and handle Contact us messages</td><td>Guest/Player, Admin</td><td>US-15</td></tr>
+</table>
+<p class="small">Use case diagrams and detailed descriptions of the main use cases are in section 4.2.</p>
+
+<h2 data-toc="3.3 Functional Requirements">3.3 Functional Requirements</h2>
+<table class="compact">
+  <thead><tr><th style="width:8%">ID</th><th style="width:15%">Module</th><th>Requirement: the system shall…</th></tr></thead>
+  <tr><td>FR-01</td><td>Auth</td><td>let a visitor sign up as PLAYER or OWNER; ADMIN can only be granted by the server script <code>npm run make-admin</code>.</td></tr>
+  <tr><td>FR-02</td><td>Auth</td><td>log users in and return a short-lived access token (lifetime set in <code>.env</code>, 15 min in the example) and a refresh token in an httpOnly cookie (30 days); refresh and log out.</td></tr>
+  <tr><td>FR-03</td><td>Auth</td><td>reset a forgotten password with a 6-digit code sent by e-mail and valid for 10 minutes.</td></tr>
+  <tr><td>FR-04</td><td>Profile</td><td>let users view/edit their profile, change password, upload/remove a profile picture and delete their account (password required).</td></tr>
+  <tr><td>FR-05</td><td>Stadiums</td><td>list approved, active stadiums with filtering (sport, size, surface, city, neighborhood, price, rating, facilities), search, sorting and pagination (max 100 per page).</td></tr>
+  <tr><td>FR-06</td><td>Stadiums</td><td>show stadium details: photos, description, facilities, hours, address, map, rating and reviews.</td></tr>
+  <tr><td>FR-07</td><td>Bookings</td><td>return the slots of a stadium for a date, generated from its opening hours and slot length, each marked available or not.</td></tr>
+  <tr><td>FR-08</td><td>Bookings</td><td>show a checkout summary (total, 20% deposit, amount to pay at the venue, InstaPay address).</td></tr>
+  <tr><td>FR-09</td><td>Bookings</td><td>create a <em>pending</em> booking with a receipt file, refusing past, out-of-hours, blocked or already-booked slots.</td></tr>
+  <tr><td>FR-10</td><td>Bookings</td><td>let the owner of the stadium (or an admin) confirm or reject a pending booking; rejection needs a reason.</td></tr>
+  <tr><td>FR-11</td><td>Bookings</td><td>list a player’s bookings with tab counts (upcoming, pending, completed, rejected).</td></tr>
+  <tr><td>FR-12</td><td>Favorites</td><td>add, remove and list favorite stadiums.</td></tr>
+  <tr><td>FR-13</td><td>Reviews</td><td>allow one rating (1–5) and optional comment per player per stadium after a confirmed booking has ended; list reviews publicly.</td></tr>
+  <tr><td>FR-14</td><td>Owner</td><td>let owners create, edit, pause, resume and delete stadiums and manage 1–10 photos; send edited stadiums back to review when the location changes or the stadium was rejected.</td></tr>
+  <tr><td>FR-15</td><td>Owner</td><td>show a weekly availability calendar, change opening hours, and add/remove blocked time ranges.</td></tr>
+  <tr><td>FR-16</td><td>Owner</td><td>show an overview (earnings, bookings, active stadiums, occupancy) and an earnings page; export bookings and earnings to CSV.</td></tr>
+  <tr><td>FR-17</td><td>Admin</td><td>show platform statistics and recent activity.</td></tr>
+  <tr><td>FR-18</td><td>Admin</td><td>list stadiums by status and approve or reject them (reason required).</td></tr>
+  <tr><td>FR-19</td><td>Admin</td><td>list users (all, players, owners, suspended) and suspend/restore them; admins cannot be suspended; suspending an owner pauses their stadiums.</td></tr>
+  <tr><td>FR-20</td><td>Admin</td><td>list all bookings with details.</td></tr>
+  <tr><td>FR-21</td><td>Contact</td><td>accept Contact us messages from anyone, store them, optionally e-mail support, and let admins mark them new/read/resolved or delete them.</td></tr>
+</table>
+
+<h2 data-toc="3.4 Non-functional Requirements">3.4 Non-functional Requirements</h2>
+<table class="compact">
+  <thead><tr><th style="width:15%">Category</th><th>Requirement</th><th style="width:30%">How it is met</th></tr></thead>
+  <tr><td rowspan="6"><strong>Security</strong></td><td>Passwords are never stored or returned in plain text</td><td>bcrypt (cost 12); password fields removed from every response</td></tr>
+  <tr><td>Sessions are protected from XSS and CSRF</td><td>Access token kept in memory; refresh token in an httpOnly, SameSite=Strict cookie limited to <code>/api/v1/auth</code>, Secure in production</td></tr>
+  <tr><td>Only the right role can call an endpoint</td><td><code>protect</code> + <code>allowedTo(role)</code> middleware; owners can only touch their own stadiums</td></tr>
+  <tr><td>Inputs are validated on the server</td><td>express-validator rules for every body, query and path parameter</td></tr>
+  <tr><td>Secure HTTP defaults</td><td>helmet (CSP, HSTS, X-Frame-Options…), CORS allow-list, rate limiting on Contact us</td></tr>
+  <tr><td>Accounts cannot be discovered</td><td>Same login error for unknown e-mail and wrong password (with a dummy hash so timing is the same); generic forgot-password reply; reset codes stored hashed (SHA-256)</td></tr>
+  <tr><td><strong>Performance</strong></td><td>Read endpoints respond fast and lists stay small</td><td>Pagination (default 10, max 100), database indexes on common filters; p95 under 10 ms locally (see 1.5)</td></tr>
+  <tr><td><strong>Reliability</strong></td><td>Data stays consistent under concurrent use</td><td>Unique constraints (booking slot, favorite, review), cascading deletes, central error handler, uploaded files removed if a save fails</td></tr>
+  <tr><td><strong>Usability</strong></td><td>Works on desktop, tablet and phone; clear feedback</td><td>Responsive Tailwind layouts (sm/md/lg/xl breakpoints), empty states, loading states, toast alerts</td></tr>
+  <tr><td><strong>Accessibility</strong></td><td>Usable with keyboard and screen readers</td><td>Semantic elements, <code>alt</code> text, <code>aria-*</code> labels, roles (dialog, alert, status), visible focus rings</td></tr>
+  <tr><td><strong>Maintainability</strong></td><td>Code is easy to change and extend</td><td>Layered structure (routes → middleware → validators → controllers), shared utilities, one response format, Swagger docs</td></tr>
+  <tr><td><strong>Portability</strong></td><td>Runs on any machine with Node and PostgreSQL</td><td>Configuration through environment variables; one command installs and runs both apps</td></tr>
+</table>
+
+<!-- ============================ 4 ============================ -->
+<h1 data-toc="4. System Analysis &amp; Design"><span class="num">4.</span>System Analysis &amp; Design</h1>
+
+<h2 data-toc="4.1 Problem Statement &amp; Objectives">4.1 Problem Statement &amp; Objectives</h2>
+<div class="note">
+<p><strong>Problem statement.</strong> Players in Egypt have no single place to see which sports venues are free at a given hour and to reserve one. They often go to the venue only to find the hour already booked, and there is no clear list of nearby courts with prices and photos, which is even harder for students and newcomers in a new city. Venue owners have no simple tool to publish their courts, organise their schedule and handle booking requests and deposits.</p>
+</div>
+<p><strong>Objectives:</strong> (1) one searchable catalogue of verified stadiums; (2) live slot availability with guaranteed single booking per slot; (3) a deposit-based booking flow with receipt review; (4) an owner workspace for listings, schedule, requests and earnings; (5) admin moderation for trust; (6) secure, role-based access to every action.</p>
+
+<h2 data-toc="4.2 Use Case Diagram &amp; Descriptions">4.2 Use Case Diagram &amp; Descriptions</h2>
+<figure class="noborder uc-wrap"><div id="uc-player"></div><figcaption>Figure 2 – Use case diagram: Guest and Player (a Player is a Guest who signed in).</figcaption></figure>
+<figure class="noborder uc-wrap"><div id="uc-admin"></div><figcaption>Figure 3 – Use case diagram: Stadium Owner and Admin.</figcaption></figure>
+
+<h3>UC-04 · Book a slot with an InstaPay deposit</h3>
+<table class="kv compact">
+  <tr><th>Actor</th><td>Player</td></tr>
+  <tr><th>Pre-conditions</th><td>The player is logged in; the stadium is approved and active.</td></tr>
+  <tr><th>Main flow</th><td>1. Player opens the stadium and picks a date. 2. System shows the slots, marking past, booked and blocked ones as unavailable. 3. Player picks a free slot and continues. 4. System shows the checkout: total, 20% deposit, amount to pay at the venue and the owner’s InstaPay address. 5. Player transfers the deposit with InstaPay and uploads the receipt. 6. System re-checks the slot, stores the receipt on Cloudinary and creates the booking as <em>pending</em>. 7. The booking appears in the player’s history and in the owner’s requests.</td></tr>
+  <tr><th>Alternative flows</th><td>6a. Slot was taken meanwhile → “This slot is already booked” (409). 6b. Two players submit the same slot at the same moment → the database unique index lets only one succeed; the other gets “This slot was just booked, please pick another” (409) and the uploaded receipt is deleted. 5a. Missing or wrong file type → 400.</td></tr>
+  <tr><th>Post-condition</th><td>A pending booking holds the slot until the owner confirms or rejects it.</td></tr>
+</table>
+
+<h3>UC-08 · Review a booking request</h3>
+<table class="kv compact">
+  <tr><th>Actor</th><td>Stadium Owner (or Admin)</td></tr>
+  <tr><th>Pre-conditions</th><td>A pending booking exists on one of the owner’s stadiums.</td></tr>
+  <tr><th>Main flow</th><td>1. Owner opens Bookings and the booking details with the receipt. 2. Owner confirms → status becomes <em>confirmed</em> and shows as Upcoming for the player.</td></tr>
+  <tr><th>Alternative flows</th><td>2a. Owner rejects with a reason → status <em>rejected</em>, the reason is shown to the player and the slot becomes free again. 2b. Booking is not pending any more → 409 “Booking is already …”.</td></tr>
+</table>
+
+<h3>UC-09 · Approve or reject a stadium</h3>
+<table class="kv compact">
+  <tr><th>Actor</th><td>Admin</td></tr>
+  <tr><th>Pre-conditions</th><td>An owner created or edited a stadium, so it is <em>pending</em>.</td></tr>
+  <tr><th>Main flow</th><td>1. Admin opens Stadium approvals and selects a stadium from the queue. 2. Admin checks photos, location, sport, price, hours and InstaPay address. 3. Admin approves → the stadium becomes public.</td></tr>
+  <tr><th>Alternative flows</th><td>3a. Admin rejects with a reason (required) → the owner sees the reason in their listings; editing the stadium sends it back to the queue.</td></tr>
+</table>
+
+<h3>UC-03 · Reset a forgotten password</h3>
+<table class="kv compact">
+  <tr><th>Actor</th><td>Any registered user</td></tr>
+  <tr><th>Main flow</th><td>1. User enters the e-mail. 2. System e-mails a 6-digit code valid for 10 minutes (the reply is the same whether or not the account exists). 3. User enters the code; system checks it and sets a short-lived reset cookie. 4. User chooses a new password; system saves it and clears the reset data.</td></tr>
+  <tr><th>Alternative flows</th><td>3a. Wrong or expired code → 400 “Reset code is invalid or has expired”.</td></tr>
+</table>
+
+<h2 data-toc="4.3 Functional &amp; Non-Functional Requirements (traceability)">4.3 Functional &amp; Non-Functional Requirements (traceability)</h2>
+<p>The full requirement lists are in 3.3 and 3.4. The table below traces the main functional requirements to the API, the screens and the tests that cover them.</p>
+<table class="compact">
+  <thead><tr><th style="width:9%">FR</th><th style="width:33%">API endpoint(s)</th><th>Screen(s)</th><th style="width:14%">Test cases</th></tr></thead>
+  <tr><td>FR-01/02</td><td><code>POST /auth/signup</code>, <code>/auth/login</code>, <code>/auth/refresh</code>, <code>/auth/logout</code></td><td>Choose role, Sign up, Sign in</td><td>{{T:TC-01}} – {{T:TC-07}}</td></tr>
+  <tr><td>FR-03</td><td><code>POST /auth/forgotPassword</code>, <code>/verifyResetCode</code>, <code>/resetPassword</code></td><td>Forgot password, Verify OTP, Reset password</td><td>{{T:TC-08}} – {{T:TC-09a}}</td></tr>
+  <tr><td>FR-05/06</td><td><code>GET /venues</code>, <code>GET /venues/{id}</code></td><td>Home, Explore stadiums, Stadium details</td><td>{{T:TC-14}} – {{T:TC-18}}</td></tr>
+  <tr><td>FR-07–09</td><td><code>GET /bookings/venues/{id}/slots</code>, <code>GET /bookings/checkout</code>, <code>POST /bookings</code></td><td>Stadium details, Booking</td><td>{{T:TC-21}} – {{T:TC-26}}</td></tr>
+  <tr><td>FR-10</td><td><code>PATCH /bookings/{id}/status</code>, <code>PATCH /owners/bookings/{id}/status</code></td><td>Owner Bookings</td><td>UI check</td></tr>
+  <tr><td>FR-12/13</td><td><code>/favorites</code>, <code>/reviews/venue/{venueId}</code></td><td>Favorites, Stadium details</td><td>{{T:TC-27}} – {{T:TC-29}}</td></tr>
+  <tr><td>FR-14–16</td><td><code>/owners/*</code></td><td>Owner workspace pages</td><td>{{T:TC-19}}, {{T:TC-20}}, {{T:TC-30}}</td></tr>
+  <tr><td>FR-17–20</td><td><code>/admins/*</code></td><td>Admin console pages</td><td>{{T:TC-12}}, {{T:TC-31}} – {{T:TC-34}}</td></tr>
+  <tr><td>FR-21</td><td><code>POST /contact</code>, <code>/admins/messages</code></td><td>Contact us, Admin Messages</td><td>{{T:TC-39}}, {{T:TC-40}}</td></tr>
+</table>
+
+<h2 data-toc="4.4 Software Architecture">4.4 Software Architecture</h2>
+<p>El3abha is a <strong>client–server, three-tier</strong> web application: a React single-page application (presentation), an Express REST API (application logic) and a PostgreSQL database (data). The backend is a <strong>modular monolith with a layered, MVC-style structure</strong>: routes map URLs to controllers, middleware handles cross-cutting concerns (authentication, roles, uploads, validation, errors), controllers hold the business rules, and Prisma models are the data layer. There is no server-side view layer – the “view” is the React app, which talks to the API in JSON.</p>
+<div class="diagram">
+<pre class="mermaid">
+flowchart TB
+  subgraph Client["Presentation tier · Browser"]
+    direction LR
+    UI["React 19 SPA<br/>React Router · Context state<br/>Tailwind CSS"] --> AC["API client<br/>access token in memory<br/>refresh once on 401"]
+  end
+  subgraph Server["Application tier · Node.js + Express 5 (modular monolith)"]
+    direction LR
+    R["Routes<br/>/api/v1/*"] --> M["Middleware<br/>helmet · CORS · cookies<br/>protect · allowedTo<br/>multer · rate limit"] --> V["Validators<br/>express-validator"] --> C["Controllers<br/>business rules"]
+    C --> U["Utilities<br/>ApiFeatures · bookingTime<br/>AppError · sendSuccess"]
+    C --> P["Prisma ORM<br/>models"]
+    C -.-> E["Central<br/>error handler"]
+  end
+  subgraph Data["Data tier and external services"]
+    direction LR
+    DB[("PostgreSQL")]
+    CL["Cloudinary<br/>photos · receipts"]
+    RS["Resend<br/>e-mails"]
+  end
+  Client -- "HTTPS · JSON / multipart" --> Server
+  Server -- "SQL via Prisma · HTTPS APIs" --> Data
+</pre>
+</div>
+<p class="small" style="text-align:center;margin-top:-2pt">Figure 4 – High-level architecture.</p>
+<h3>Why this architecture</h3>
+<ul>
+  <li><strong>Separate SPA + REST API</strong> lets the frontend and backend teams work in parallel against one contract (Swagger), and the same API can serve a future mobile app.</li>
+  <li><strong>Modular monolith</strong> instead of microservices: the team and the traffic are small, so one deployable service keeps development, testing and hosting simple. Modules (auth, venues, bookings, owners, admins…) are separated by folder, so they could be split later.</li>
+  <li><strong>Relational database</strong>: bookings, stadiums and users are strongly related and need constraints (unique slot, cascades) that PostgreSQL enforces.</li>
+  <li><strong>Managed services</strong> for files (Cloudinary) and e-mail (Resend) avoid storing binaries on the server and handling SMTP.</li>
+</ul>
+<p>In production the same Express server also serves the built React app (<code>Frontend/dist</code>), so the site and the API share one origin; in development Vite serves the UI and proxies <code>/api</code> to the API.</p>
+
+<h2 data-toc="4.5 Database Design &amp; Data Modeling">4.5 Database Design &amp; Data Modeling</h2>
+<h3>Entity–Relationship Diagram</h3>
+<div class="diagram">
+<pre class="mermaid">
+erDiagram
+  USER ||--o{ VENUE : owns
+  USER ||--o{ BOOKING : makes
+  USER ||--o{ FAVORITE : saves
+  USER ||--o{ REVIEW : writes
+  USER |o--o{ CONTACT_MESSAGE : sends
+  VENUE ||--|{ VENUE_PHOTO : has
+  VENUE ||--o{ BOOKING : receives
+  VENUE ||--o{ FAVORITE : "saved in"
+  VENUE ||--o{ REVIEW : receives
+  VENUE ||--o{ BLOCKED_SLOT : has
+  USER {
+    int id PK
+    string email UK
+    string name
+    enum role
+    boolean isActive
+  }
+  VENUE {
+    int id PK
+    int ownerId FK
+    string name
+    enum sportCategory
+    int hourlyPrice
+    int bookingDuration
+    enum status
+    boolean isActive
+  }
+  VENUE_PHOTO {
+    int id PK
+    int venueId FK
+    string publicId UK
+  }
+  BOOKING {
+    int id PK
+    int playerId FK
+    int venueId FK
+    date date
+    string startTime
+    int depositPaid
+    enum status
+  }
+  FAVORITE {
+    int id PK
+    int userId FK
+    int venueId FK
+  }
+  REVIEW {
+    int id PK
+    int userId FK
+    int venueId FK
+    int rating
+  }
+  BLOCKED_SLOT {
+    int id PK
+    int venueId FK
+    date date
+    string startTime
+  }
+  CONTACT_MESSAGE {
+    int id PK
+    int userId FK
+    string message
+    enum status
+  }
+</pre>
+</div>
+<p class="small" style="text-align:center;margin-top:-2pt">Figure 5 – ERD (key attributes; every column is listed in the physical schema below). Unique pairs: Booking (venueId, date, startTime), Favorite and Review (userId, venueId).</p>
+
+<h3>Logical &amp; physical schema</h3>
+<p>The schema is defined in <code>Backend/prisma/schema.prisma</code> and applied with Prisma migrations to PostgreSQL 15+. All primary keys are auto-increment integers.</p>
+<table class="compact">
+  <thead><tr><th style="width:14%">Table</th><th>Columns (type)</th><th style="width:31%">Keys, constraints &amp; indexes</th></tr></thead>
+  <tr><td><strong>User</strong></td><td>id (int), name, email, phone, password (text), role (UserRole), isActive (bool, default true), createdAt (timestamp), passwordResetCode, passwordResetToken (text, null), passwordResetExpires (timestamp, null), passwordResetVerified (bool), profilePicture, profilePicturePublicId (text, null)</td><td>PK id · UNIQUE email · INDEX passwordResetCode · INDEX passwordResetToken</td></tr>
+  <tr><td><strong>Venue</strong></td><td>id, ownerId (int), name, sportCategory, pitchSize, surface (enums), description, hourlyPrice (int), bookingDuration (int, default 60), city, neighborhood, streetAddress, contactPhone, latitude, longitude (float, null), instapayAddress (null), facilities (Facility[]), openingTime (default 12:00), closingTime (default 03:00), status (default pending), isActive (default true), rejectionReason (null), createdAt, updatedAt</td><td>PK id · FK ownerId → User (ON DELETE CASCADE) · INDEX ownerId · INDEX (city, neighborhood) · INDEX (status, isActive)</td></tr>
+  <tr><td><strong>VenuePhoto</strong></td><td>id, imageUrl, publicId, venueId</td><td>PK id · UNIQUE publicId · FK venueId → Venue (CASCADE) · INDEX venueId</td></tr>
+  <tr><td><strong>Booking</strong></td><td>id, playerId, venueId, date (date), startTime, endTime (text HH:mm), totalPrice, depositPaid, remaining (int), contactName, contactPhone, contactEmail, notes (null), receiptUrl, receiptPublicId, status (default pending), rejectionReason (null), createdAt</td><td>PK id · FK playerId → User, venueId → Venue (CASCADE) · <strong>UNIQUE (venueId, date, startTime)</strong> · INDEX playerId · INDEX (venueId, date) · INDEX (venueId, status)</td></tr>
+  <tr><td><strong>Favorite</strong></td><td>id, userId, venueId, createdAt</td><td>PK id · UNIQUE (userId, venueId) · FKs CASCADE · INDEX userId</td></tr>
+  <tr><td><strong>Review</strong></td><td>id, userId, venueId, rating (int), comment (null), createdAt, updatedAt</td><td>PK id · UNIQUE (userId, venueId) · FKs CASCADE · INDEX venueId</td></tr>
+  <tr><td><strong>BlockedSlot</strong></td><td>id, venueId, date, startTime, endTime, reason, createdAt</td><td>PK id · FK venueId (CASCADE) · INDEX (venueId, date)</td></tr>
+  <tr><td><strong>ContactMessage</strong></td><td>id, userId (null), name, phone, email (null), message, status (default new), createdAt, updatedAt</td><td>PK id · FK userId → User (ON DELETE SET NULL) · INDEX (status, createdAt) · INDEX userId</td></tr>
+</table>
+<p><strong>Enumerations:</strong> UserRole (PLAYER, OWNER, ADMIN) · SportCategory (football, padel, basketball, tennis, squash, volleyball) · PitchSize (five_a_side, six_a_side, seven_a_side, nine_a_side, eleven_a_side) · PitchSurface (artificial_turf, natural_grass, indoor, concrete) · Facility (floodlights, parking, changing_rooms, showers, water, ball_included) · VenueStatus (pending, approved, rejected) · BookingStatus (pending, confirmed, rejected, cancelled) · ContactStatus (new, read, resolved).</p>
+
+<h3>Normalization and design decisions</h3>
+<ul>
+  <li>The schema is in <strong>third normal form</strong>: each table describes one entity, non-key columns depend only on the key, and many-to-many relations (player ↔ favorite stadium, player ↔ reviewed stadium) are resolved by the <code>Favorite</code> and <code>Review</code> tables.</li>
+  <li><strong>Prices are copied into the booking</strong> (<code>totalPrice</code>, <code>depositPaid</code>, <code>remaining</code>) on purpose: if the owner changes the hourly price later, old bookings and earnings stay correct.</li>
+  <li><strong>The rating is not stored</strong> on the stadium; it is calculated from the reviews, so it can never be out of date.</li>
+  <li><strong>The unique index on (venueId, date, startTime)</strong> is the final guard against double booking. Because it also covers rejected bookings, a rejected booking for the same slot is deleted (and its receipt removed from Cloudinary) when a new booking for that slot is made.</li>
+  <li><strong>Cascading deletes</strong> remove a stadium’s photos, bookings, favorites, reviews and blocks with it; a Contact us message keeps its text when the user is deleted (<code>SET NULL</code>).</li>
+  <li>Facilities are stored as a PostgreSQL <strong>enum array</strong> because they are a small fixed list that is always read together with the stadium.</li>
+</ul>
+
+<h2 data-toc="4.6 Data Flow Diagrams (DFD)">4.6 Data Flow Diagrams (DFD)</h2>
+<h3>Context diagram (Level 0)</h3>
+<p>The whole system is one process. Three kinds of users and two external services exchange data with it.</p>
+<figure class="noborder uc-wrap"><div id="dfd-ctx"></div><figcaption>Figure 6 – Context-level DFD.</figcaption></figure>
+<h3>Level 1 DFD</h3>
+<p>The system is split into eight processes and six data stores (D1–D6 group the eight database tables; for example D2 is <code>Venue</code> + <code>VenuePhoto</code>). Every flow in the context diagram appears again here (the two diagrams are <em>balanced</em>). The table lists what each process does; Figure 7 shows the data flows.</p>
+<table class="compact">
+  <thead><tr><th style="width:21%">Process</th><th>What it does</th><th style="width:15%">Data stores</th></tr></thead>
+  <tr><td>1.0 Manage account</td><td>Sign up, log in, refresh and log out; reset the password with a 6-digit code sent through Resend; edit the profile and upload a profile picture to Cloudinary.</td><td>D1</td></tr>
+  <tr><td>2.0 Search stadiums</td><td>List approved stadiums with filters, search, sorting and pages; show details, photos, ratings and reviews.</td><td>D2, D5</td></tr>
+  <tr><td>3.0 Check slots &amp; book</td><td>Show the free slots for a date (bookings and blocked times are taken out), the checkout (total, 20% deposit, InstaPay address), then save a <em>pending</em> booking with the receipt uploaded to Cloudinary.</td><td>D2, D3, D4</td></tr>
+  <tr><td>4.0 Rate &amp; favorite</td><td>Add and remove favorites; save a rating and comment, only after a confirmed game at that stadium has ended.</td><td>D3, D5</td></tr>
+  <tr><td>5.0 Manage stadiums</td><td>Add, edit, pause and delete stadiums and their photos; set opening hours; block time ranges.</td><td>D2, D4</td></tr>
+  <tr><td>6.0 Handle bookings</td><td>Show booking requests with receipts; confirm or reject them; calculate the overview and earnings.</td><td>D3</td></tr>
+  <tr><td>7.0 Moderate platform</td><td>Approve or reject stadiums; suspend or restore accounts (suspending an owner also pauses their stadiums); monitor bookings; handle Contact us messages; platform statistics.</td><td>D1, D2, D3, D6</td></tr>
+  <tr><td>8.0 Contact us</td><td>Save the message, then e-mail an alert to the support address through Resend.</td><td>D6</td></tr>
+</table>
+<figure class="noborder uc-wrap"><div id="dfd-l1"></div><figcaption>Figure 7 – Level 1 DFD (processes, data stores and flows).</figcaption></figure>
+
+<h2 data-toc="4.7 Sequence Diagrams">4.7 Sequence Diagrams</h2>
+<h3>Booking a slot (including the double-booking race)</h3>
+<div class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor Pl as Player
+  participant UI as React app
+  participant API as Express API
+  participant DB as PostgreSQL
+  participant CL as Cloudinary
+  Pl->>UI: pick date and slot
+  UI->>API: GET /bookings/venues/{id}/slots?date
+  API->>DB: venue, active bookings, blocks
+  API-->>UI: slots with available flag
+  UI->>API: GET /bookings/checkout
+  API-->>UI: total, 20% deposit, InstaPay address
+  Pl->>Pl: transfer deposit with InstaPay
+  Pl->>UI: fill details, attach receipt
+  UI->>API: POST /bookings (multipart)
+  Note over API: protect → allowedTo(PLAYER) → multer (JPG/PNG/PDF ≤10 MB) → validator
+  API->>DB: checkSlot: approved, in hours, not past, not blocked, not booked
+  alt slot already taken
+    API-->>UI: 409 This slot is already booked
+  else slot free
+    API->>CL: upload receipt
+    CL-->>API: url, publicId
+    API->>DB: INSERT booking (pending)
+    alt another player saved the same slot first
+      DB-->>API: unique violation (23505)
+      API->>CL: delete uploaded receipt
+      API-->>UI: 409 This slot was just booked
+    else saved
+      API-->>UI: 201 booking pending
+    end
+  end
+</pre>
+</div>
+<p class="small" style="text-align:center;margin-top:-2pt">Figure 8 – Booking sequence.</p>
+
+<h3>Login and silent token refresh</h3>
+<div class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant UI as React app
+  participant API as Express API
+  participant DB as PostgreSQL
+  U->>UI: e-mail + password
+  UI->>API: POST /auth/login
+  API->>DB: find user by e-mail
+  API->>API: bcrypt.compare (dummy hash if no user)
+  API-->>UI: 200 user + access token, Set-Cookie refresh_token (httpOnly)
+  UI->>UI: keep access token in memory
+  UI->>API: GET /users/profile (Bearer token)
+  API-->>UI: 200 profile
+  Note over UI,API: later, the access token expires
+  UI->>API: any request
+  API-->>UI: 401
+  UI->>API: POST /auth/refresh (cookie sent automatically)
+  API-->>UI: 200 new access token
+  UI->>API: retry the original request once
+</pre>
+</div>
+<p class="small" style="text-align:center;margin-top:-2pt">Figure 9 – Login and refresh sequence.</p>
+
+<h3>Password reset</h3>
+<div class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant API as Express API
+  participant DB as PostgreSQL
+  participant RS as Resend
+  U->>API: POST /auth/forgotPassword {email}
+  API->>DB: find user
+  alt account exists
+    API->>DB: save SHA-256(code), expires in 10 min
+    API->>RS: e-mail 6-digit code
+  end
+  API-->>U: 200 generic message
+  U->>API: POST /auth/verifyResetCode {resetCode}
+  API->>DB: match hash and expiry
+  API-->>U: 200 + resetToken cookie (10 min)
+  U->>API: POST /auth/resetPassword {password, passwordConfirm}
+  API->>DB: bcrypt new password, clear reset fields
+  API-->>U: 200 Password changed successfully
+</pre>
+</div>
+<p class="small" style="text-align:center;margin-top:-2pt">Figure 10 – Password reset sequence.</p>
+
+<h2 data-toc="4.8 Activity Diagram">4.8 Activity Diagram</h2>
+<div class="diagram">
+<pre class="mermaid">
+flowchart LR
+  subgraph S1["1 · Player chooses a slot"]
+    direction TB
+    st([Start]) --> a1[Open a stadium] --> a2[Choose a date] --> d1{Free slot<br/>available?}
+    d1 -- No --> a2
+    d1 -- Yes --> a3[Select the slot] --> d2{Signed in<br/>as player?}
+    d2 -- No --> a4[Sign in / sign up] --> a3
+    d2 -- Yes --> a5[Continue to booking]
+  end
+  subgraph S2["2 · Player pays and submits"]
+    direction TB
+    b1[Checkout: total,<br/>20% deposit,<br/>InstaPay address] --> b2[Transfer the deposit<br/>with InstaPay] --> b3[Upload receipt<br/>and confirm] --> d3{Slot still free<br/>and data valid?}
+    d3 -- No --> b4[Error shown:<br/>choose another slot]
+    d3 -- Yes --> b5[Booking saved<br/>as PENDING]
+  end
+  subgraph S3["3 · Owner reviews"]
+    direction TB
+    c1[Owner checks<br/>the receipt] --> d4{Receipt<br/>valid?}
+    d4 -- Yes --> c2[CONFIRMED<br/>shown as Upcoming] --> c3[Game played:<br/>Completed] --> c4[Player may rate<br/>the stadium] --> en([End])
+    d4 -- No --> c5[REJECTED with reason,<br/>slot is free again] --> en
+  end
+  S1 --> S2 --> S3
+</pre>
+</div>
+<p class="small" style="text-align:center;margin-top:-2pt">Figure 11 – Activity diagram: booking a stadium from search to review.</p>
+
+<h2 data-toc="4.9 State Diagrams">4.9 State Diagrams</h2>
+<div class="two-col">
+<div>
+<h3 style="margin-top:0">Stadium (Venue)</h3>
+<div class="diagram">
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> Pending : owner creates
+  Pending --> Approved : admin approves
+  Pending --> Rejected : admin rejects (reason)
+  Rejected --> Pending : owner edits
+  Approved --> Pending : owner changes location
+  state Approved {
+    [*] --> Active
+    Active --> Paused : owner pauses / owner suspended
+    Paused --> Active : owner resumes
+  }
+  Approved --> [*] : owner deletes
+  Rejected --> [*] : owner deletes
+</pre>
+</div>
+<p class="small">Only <em>Approved + Active</em> stadiums are public and bookable.</p>
+</div>
+<div>
+<h3 style="margin-top:0">Booking</h3>
+<div class="diagram">
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> Pending : player submits with receipt
+  Pending --> Confirmed : owner / admin confirms
+  Pending --> Rejected : owner / admin rejects (reason)
+  Confirmed --> Completed : date and time passed
+  Rejected --> [*] : slot can be booked again
+  Completed --> [*]
+  note right of Completed
+    "Upcoming" and "Completed" are
+    shown by the UI from a confirmed
+    booking's date; not stored states
+  end note
+</pre>
+</div>
+<p class="small"><code>cancelled</code> exists in the enum for a future cancellation feature; no endpoint sets it yet.</p>
+</div>
+</div>
+<p class="small" style="text-align:center">Figure 12 – State diagrams.</p>
+
+<h2 data-toc="4.10 Class Diagram">4.10 Class Diagram</h2>
+<p>The backend is written in JavaScript (CommonJS) with functional controllers, so the classes below are the <strong>domain model</strong> (Prisma models with the operations the controllers perform on them) plus the two real utility classes, <code>AppError</code> and <code>ApiFeatures</code>.</p>
+<div class="diagram">
+<pre class="mermaid">
+classDiagram
+  direction LR
+  class User {
+    +int id
+    +string name
+    +string email
+    +string phone
+    -string password
+    +UserRole role
+    +bool isActive
+    +string profilePicture
+    +signup() +login() +refresh() +logout()
+    +forgotPassword() +resetPassword()
+    +updateProfile() +changePassword() +deleteMe()
+  }
+  class Venue {
+    +int id
+    +string name
+    +SportCategory sportCategory
+    +PitchSize pitchSize
+    +PitchSurface surface
+    +int hourlyPrice
+    +int bookingDuration
+    +string openingTime
+    +string closingTime
+    +Facility[] facilities
+    +VenueStatus status
+    +bool isActive
+    +getSlots(date) +approve() +reject(reason)
+    +pause() +resume() +addPhotos() +block(range)
+  }
+  class VenuePhoto {
+    +int id
+    +string imageUrl
+    +string publicId
+  }
+  class Booking {
+    +int id
+    +Date date
+    +string startTime
+    +string endTime
+    +int totalPrice
+    +int depositPaid
+    +int remaining
+    +string receiptUrl
+    +BookingStatus status
+    +confirm() +reject(reason)
+  }
+  class BlockedSlot {
+    +Date date
+    +string startTime
+    +string endTime
+    +string reason
+  }
+  class Review {
+    +int rating
+    +string comment
+  }
+  class Favorite
+  class ContactMessage {
+    +string name
+    +string phone
+    +string message
+    +ContactStatus status
+  }
+  class AppError {
+    +int statusCode
+    +bool isOperational
+  }
+  class ApiFeatures {
+    -list
+    -query
+    +filter(filters) +search(fields)
+    +sort(sorts, default) +paginate(limit)
+    +selectFields() +result()
+  }
+  Error <|-- AppError
+  User "1" --> "0..*" Venue : owns
+  User "1" --> "0..*" Booking : makes
+  User "1" --> "0..*" Favorite
+  User "1" --> "0..*" Review
+  User "0..1" --> "0..*" ContactMessage
+  Venue "1" *-- "1..10" VenuePhoto
+  Venue "1" *-- "0..*" BlockedSlot
+  Venue "1" --> "0..*" Booking
+  Venue "1" --> "0..*" Review
+  Venue "1" --> "0..*" Favorite
+</pre>
+</div>
+<p class="small" style="text-align:center;margin-top:-2pt">Figure 13 – Class diagram.</p>
+
+<h2 data-toc="4.11 UI/UX Design &amp; Prototyping">4.11 UI/UX Design &amp; Prototyping</h2>
+<h3>Wireframes &amp; mockups</h3>
+<p>The interface was designed in <strong>Figma</strong> before implementation: wireframes for the owner workspace, then high-fidelity mockups for every role, including tablet and mobile versions of the player pages. The figures below are exported from the Figma file; screenshots of the implemented app are in the user manual (7.1).</p>
+<div class="fig-row">
+  <figure><img src="img/fig_role.jpg"><figcaption>Figure 14 – Choose role (authentication).</figcaption></figure>
+  <figure><div class="crop" style="height:61mm"><img src="img/fig_home.jpg"></div><figcaption>Figure 15 – Guest home page.</figcaption></figure>
+</div>
+<div class="fig-row">
+  <figure><div class="crop" style="height:92mm"><img src="img/fig_stadiums.jpg"></div><figcaption>Figure 16 – Explore stadiums with filters.</figcaption></figure>
+  <figure><div class="crop" style="height:92mm"><img src="img/fig_details.jpg"></div><figcaption>Figure 17 – Stadium details and slot picker.</figcaption></figure>
+</div>
+<div class="fig-row">
+  <figure><div class="crop" style="height:95mm"><img src="img/fig_booking.jpg"></div><figcaption>Figure 18 – Booking: InstaPay deposit and receipt upload.</figcaption></figure>
+  <figure style="flex:0.42"><div class="crop" style="height:95mm"><img src="img/fig_m_stadiums.jpg"></div><figcaption>Figure 19 – Mobile layout.</figcaption></figure>
+</div>
+<div class="fig-row">
+  <figure><img src="img/fig_owner_overview.jpg"><figcaption>Figure 20 – Owner overview.</figcaption></figure>
+  <figure><img src="img/fig_owner_availability.jpg"><figcaption>Figure 21 – Owner availability calendar.</figcaption></figure>
+</div>
+<div class="fig-row">
+  <figure><img src="img/fig_owner_editor.jpg"><figcaption>Figure 22 – Add / edit stadium.</figcaption></figure>
+  <figure><img src="img/fig_admin_approvals.jpg"><figcaption>Figure 23 – Admin stadium approvals (design stage).</figcaption></figure>
+</div>
+<div class="note warn"><p>The admin mockup (Figure 23) was made early and its sidebar still shows sections that were later removed from the scope (sports categories, complaints, reports, settings). The implemented admin console has five pages: Overview, Users &amp; owners, Stadium approvals, Bookings and Messages (see 7.1).</p></div>
+
+<h3>UI/UX guidelines</h3>
+<h4>Color palette (taken from the implemented code)</h4>
+<div class="swatches">
+  <div class="swatch"><div class="chip" style="background:#2563EB"></div><div class="lbl"><b>Primary blue</b>#2563EB · buttons, links, active states</div></div>
+  <div class="swatch"><div class="chip" style="background:#1D4ED8"></div><div class="lbl"><b>Primary hover</b>#1D4ED8</div></div>
+  <div class="swatch"><div class="chip" style="background:#17243B"></div><div class="lbl"><b>Ink</b>#17243B · headings, main text</div></div>
+  <div class="swatch"><div class="chip" style="background:#64748B"></div><div class="lbl"><b>Muted text</b>#64748B · hints, labels</div></div>
+  <div class="swatch"><div class="chip" style="background:#091226"></div><div class="lbl"><b>Navy</b>#091226 · hero sections</div></div>
+  <div class="swatch"><div class="chip" style="background:#F5F7FB"></div><div class="lbl"><b>Background</b>#F5F7FB · page canvas</div></div>
+  <div class="swatch"><div class="chip" style="background:#EFF6FF"></div><div class="lbl"><b>Blue tint</b>#EFF6FF · selected, info</div></div>
+  <div class="swatch"><div class="chip" style="background:#E2E8F0"></div><div class="lbl"><b>Border</b>#E2E8F0 · cards, inputs</div></div>
+  <div class="swatch"><div class="chip" style="background:#15803D"></div><div class="lbl"><b>Success</b>#15803D · confirmed, available</div></div>
+  <div class="swatch"><div class="chip" style="background:#C0353F"></div><div class="lbl"><b>Danger</b>#C0353F · rejected, errors</div></div>
+</div>
+<h4>Typography</h4>
+<p>One sans-serif family throughout (Tailwind’s default system stack: Segoe UI on Windows, SF Pro on Apple devices, Roboto on Android) for fast loading and native readability. Hierarchy comes from size and weight: page titles bold 24–48 px, card titles 18–22 px, body 14 px, captions and labels 12–13 px in the muted color.</p>
+<h4>Layout &amp; components</h4>
+<ul>
+  <li>White rounded cards (radius ~20 px, 1 px border) on a light grey canvas.</li>
+  <li>Role-specific navigation: top navbar for guests/players; left sidebar for the owner workspace and the admin console.</li>
+  <li>Reusable components: buttons, form fields (with label, hint and error), stadium cards, status badges (Pending, Upcoming, Completed, Rejected), stat cards, filter tabs, modals, empty states, toast alerts.</li>
+  <li>Prices always shown with the currency (EGP) and the deposit split (pay now / pay at the venue) so the player is never surprised.</li>
+</ul>
+<h4>Accessibility &amp; responsiveness</h4>
+<ul>
+  <li>High-contrast text (ink #17243B on white); status is never shown by color alone – badges also carry a word.</li>
+  <li>Semantic HTML with <code>alt</code> text, <code>aria-label</code>/<code>aria-pressed</code>/<code>aria-expanded</code>, dialog and alert roles, live regions for toasts, and visible focus rings for keyboard users.</li>
+  <li>Responsive layouts with Tailwind breakpoints (sm, md, lg, xl); tablet and mobile versions of the player pages were designed in Figma (Figure 19).</li>
+</ul>
+
+<h2 data-toc="4.12 Technology Stack">4.12 Technology Stack</h2>
+<table class="compact">
+  <thead><tr><th style="width:17%">Layer</th><th style="width:30%">Technology</th><th>Why we chose it</th></tr></thead>
+  <tr><td>Frontend</td><td>React 19, Vite 8, React Router 7</td><td>Component-based SPA (track technology); Vite for fast dev server and builds; client-side routing with protected routes per role.</td></tr>
+  <tr><td>Styling &amp; icons</td><td>Tailwind CSS 4, lucide-react</td><td>Utility classes give a consistent design system quickly; responsive breakpoints built in.</td></tr>
+  <tr><td>State</td><td>React Context (Auth, Booking, Favorites, Owner, Alert)</td><td>Enough for this app without an extra library.</td></tr>
+  <tr><td>Backend</td><td>Node.js (22.18+ / 24.11+), Express 5</td><td>JavaScript on both sides; Express 5 forwards async errors to the error handler automatically.</td></tr>
+  <tr><td>Database</td><td>PostgreSQL 15+</td><td>Relational data with constraints, enums and arrays.</td></tr>
+  <tr><td>ORM</td><td>Prisma 8 (PostgreSQL ORM, migrations)</td><td>Typed schema in one file, migrations, safe query building.</td></tr>
+  <tr><td>Auth &amp; security</td><td>jsonwebtoken, bcryptjs, helmet, cors, cookie-parser, express-validator</td><td>Standard, well-maintained libraries for tokens, hashing, headers and validation.</td></tr>
+  <tr><td>Files</td><td>multer (memory storage) + Cloudinary</td><td>Validate type/size in memory, then store on a CDN; no files on the server disk.</td></tr>
+  <tr><td>E-mail</td><td>Resend</td><td>Simple HTTPS API for password-reset codes and Contact us alerts.</td></tr>
+  <tr><td>API docs</td><td>OpenAPI 3 + swagger-ui-express</td><td>Interactive documentation served by the API itself.</td></tr>
+  <tr><td>Tooling</td><td>Git &amp; GitHub, ESLint, Figma, concurrently</td><td>Version control and pull requests, code linting, design, one command to run both apps.</td></tr>
+</table>
+
+<h2 data-toc="4.13 Deployment Diagram">4.13 Deployment Diagram</h2>
+<div class="diagram">
+<pre class="mermaid">
+flowchart TB
+  subgraph Device["«device» User device"]
+    BR["«execution environment»<br/>Web browser · React SPA"]
+  end
+  subgraph Host["«device» Application server · Node.js 22.18+"]
+    direction LR
+    EX["«artifact»<br/>Express API<br/>src/server.js · /api/v1"]
+    ST["«artifact»<br/>Frontend/dist<br/>built React app"]
+  end
+  subgraph Ext["«device» Database server and «external services»"]
+    direction LR
+    PG[("«database»<br/>PostgreSQL 15+")]
+    CL["Cloudinary CDN"]
+    RS["Resend e-mail API"]
+  end
+  Device -- "HTTPS · pages, JSON, multipart" --> Host
+  Host -- "TCP 5432 (Prisma) · HTTPS (Cloudinary, Resend)" --> Ext
+</pre>
+</div>
+<p class="small" style="text-align:center;margin-top:-2pt">Figure 24 – Deployment diagram.</p>
+<p>The browser also loads images directly from the Cloudinary CDN. Locally, all nodes run on the developer’s machine and Vite (port 5173) serves the UI.</p>
+
+<h2 data-toc="4.14 Component Diagram">4.14 Component Diagram</h2>
+<div class="diagram">
+<pre class="mermaid">
+flowchart TB
+  subgraph FE["Frontend · React SPA"]
+    direction LR
+    PGS["Pages<br/>Auth · Main · User<br/>Owner · Admin"] --> CMP["Shared components<br/>Navbar · Cards · Fields<br/>Modal · Badges"]
+    PGS --> CTX["Contexts<br/>Auth · Booking · Favorites<br/>Owner · Alert"]
+    CTX --> SVC["Services + mappers<br/>auth · catalog · bookings<br/>owner · admin"]
+    SVC --> CLI["api/client.js<br/>fetch · token · refresh"]
+  end
+  subgraph BE["Backend · Express API"]
+    direction LR
+    RT["Routers (9)<br/>auth · venues · bookings<br/>users · owners · admins<br/>favorites · reviews · contact"] --> MW["Middleware<br/>auth · upload · receiptUpload<br/>rateLimit · validate · errors"] --> VL["Validators"] --> CT["Controllers"]
+    CT --> UT["Utils<br/>ApiFeatures · bookingTime<br/>rating · dashboard"]
+    CT --> ORM["Prisma client"]
+    DOC["Swagger docs<br/>/api/v1/docs"]
+  end
+  subgraph EXT["Data and external services"]
+    direction LR
+    DB[("PostgreSQL")]
+    CLD["Cloudinary"]
+    RSD["Resend"]
+  end
+  FE -- "REST · /api/v1" --> BE
+  BE --> EXT
+</pre>
+</div>
+<p class="small" style="text-align:center;margin-top:-2pt">Figure 25 – Component diagram.</p>
+
+<h2 data-toc="4.15 API Documentation">4.15 API Documentation</h2>
+<p>The full, interactive API documentation (OpenAPI 3, with request/response examples and a “Try it out” button) is served by the backend:</p>
+<table class="kv compact">
+  <tr><th>Swagger UI</th><td><code>http://localhost:5000/api/v1/docs</code></td></tr>
+  <tr><th>OpenAPI JSON</th><td><code>http://localhost:5000/api/v1/docs.json</code></td></tr>
+  <tr><th>Base URL</th><td><code>http://localhost:5000/api/v1</code></td></tr>
+  <tr><th>Health check</th><td><code>GET /api/v1/health</code></td></tr>
+  <tr><th>Authentication</th><td><code>Authorization: Bearer &lt;access token&gt;</code>; the refresh token travels in the <code>refresh_token</code> httpOnly cookie</td></tr>
+</table>
+<h3>Response format</h3>
+<pre class="code"><span class="c">// success</span>
+{ <span class="k">"success"</span>: true, <span class="k">"message"</span>: <span class="s">"venues fetched"</span>, <span class="k">"data"</span>: { ... }, <span class="k">"meta"</span>: { <span class="k">"page"</span>: 1, <span class="k">"limit"</span>: 10, <span class="k">"total"</span>: 9, <span class="k">"totalPages"</span>: 1 } }
+<span class="c">// error (in development "details" also carries the error name and stack)</span>
+{ <span class="k">"success"</span>: false, <span class="k">"error"</span>: { <span class="k">"message"</span>: <span class="s">"This slot is already booked"</span> } }</pre>
+<h3>List queries</h3>
+<p>List endpoints share one engine (<code>ApiFeatures</code>): exact filters (<code>?sportCategory=padel</code>), text filters (<code>?city=cairo</code>), number/date ranges (<code>?hourlyPrice[lte]=500</code>, <code>?rating[gte]=4</code>), array filters (<code>?facilities=parking,showers</code>), <code>?search=</code>, <code>?sort=-hourlyPrice</code> (minus = descending), <code>?page=</code> &amp; <code>?limit=</code> (1–100, default 10) and <code>?fields=</code>.</p>
+<h3>Endpoints (67)</h3>
+<!--ROUTES-->
+
+<h2 data-toc="4.16 Testing &amp; Validation">4.16 Testing &amp; Validation</h2>
+<p>Validation happens at three levels: (1) <strong>input validation</strong> on every request with express-validator and file-type/size checks; (2) <strong>business-rule checks</strong> in the controllers (slot availability, ownership, allowed status changes); (3) <strong>database constraints</strong> (unique keys, foreign keys) as the last line of defence. The test plan, the executed test cases and the bug reports are in section 6. User acceptance was checked by walking through every page with the seed accounts of each role (6.3).</p>
+
+<h2 data-toc="4.17 Deployment Strategy">4.17 Deployment Strategy</h2>
+<h3>Current status</h3>
+<div class="note warn">
+<p>The project <strong>runs fully on a local machine</strong>. A public deployment was attempted on <strong>Render</strong> (the address <code>el3abha.onrender.com</code> is already configured in the CORS allow-list and the Swagger servers), but we ran into a chain of problems: first the hosting account <strong>did not accept our Visa card</strong>; after the card was accepted, <strong>the site did not work</strong> on the hosting URL; and then <strong>the database could not be read</strong> from the deployed app. Because of this the demo is given from the local setup.</p>
+</div>
+<h3>Target production setup</h3>
+<ul>
+  <li><strong>One web service</strong> runs <code>npm run build</code> (builds the React app) and <code>npm run prod</code> (starts Express). Express serves the API under <code>/api/v1</code> and the built SPA for every other path, so the site and the API share one origin and the SameSite=Strict refresh cookie works without extra CORS setup.</li>
+  <li><strong>Managed PostgreSQL 15+</strong>; the schema is applied with <code>npm run migrate</code> (Prisma migration plan → migrate → sign).</li>
+  <li><strong>Environment variables</strong> set in the hosting dashboard: <code>DATABASE_URL</code>, <code>NODE_ENV=production</code> (enables Secure cookies and hides error details), JWT secrets, Cloudinary and Resend keys, <code>CLIENT_URL</code> only if the UI is hosted on another domain. The server trusts 3 proxy hops so client IPs (used by the rate limiter) are correct behind the host’s load balancer.</li>
+  <li><strong>First admin</strong>: sign up normally, then run <code>npm run make-admin -- email@example.com</code> on the server.</li>
+</ul>
+<h3>Pipeline and scaling (next steps)</h3>
+<ul>
+  <li>CI on pull requests (install, lint, tests) and automatic deploy from <code>main</code>.</li>
+  <li>The API is stateless (JWT), so more instances can be added behind the load balancer; the in-memory rate limiter would then move to a shared store such as Redis.</li>
+  <li>Images are already on a CDN (Cloudinary), so the app server only handles JSON.</li>
+</ul>
+
+<!-- ============================ 5 ============================ -->
+<h1 data-toc="5. Implementation (Source Code &amp; Execution)"><span class="num">5.</span>Implementation (Source Code &amp; Execution)</h1>
+
+<h2 data-toc="5.1 Source Code">5.1 Source Code</h2>
+<h3>Project structure</h3>
+<pre class="code">El3abha/
+├── package.json            <span class="c"># workspace: installs and runs both apps (concurrently)</span>
+├── Backend/
+│   ├── prisma/schema.prisma <span class="c"># data model</span>      migrations/   <span class="c"># SQL migrations</span>
+│   ├── scripts/            <span class="c"># seed.js (demo data), make-admin.js</span>
+│   └── src/
+│       ├── app.js, server.js
+│       ├── routes/         <span class="c"># 9 routers: auth, venue, booking, user, owner, admin, favorite, review, contact</span>
+│       ├── middlewares/    <span class="c"># auth (protect, allowedTo), upload, receiptUpload, rateLimit, validateErrors, notFound, errorHandler</span>
+│       ├── validators/     <span class="c"># express-validator rules per module</span>
+│       ├── controllers/    <span class="c"># business logic per module</span>
+│       ├── utils/          <span class="c"># ApiFeatures, AppError, apiResponse, bookingTime, rating, dashboard, cloudinary, sendEmail…</span>
+│       └── docs/           <span class="c"># OpenAPI spec (swagger.js + paths/*)</span>
+└── Frontend/
+    └── src/
+        ├── api/client.js   <span class="c"># fetch wrapper, access token, refresh on 401</span>
+        ├── services/       <span class="c"># auth, catalog, bookings, owner, admin + mappers</span>
+        ├── Context/        <span class="c"># Auth, Booking, Favorites, Owner, Alert</span>
+        ├── Components/     <span class="c"># shared UI: navbars, layouts, fields, modals, cards, badges</span>
+        ├── Pages/          <span class="c"># Auth, Main, User, Owner, Admin</span>
+        └── utils/          <span class="c"># formatting, booking helpers, CSV download</span></pre>
+
+<h3>Coding standards &amp; naming conventions</h3>
+<ul>
+  <li>Files named by role: <code>venue.route.js</code>, <code>venue.controller.js</code>, <code>venue.validator.js</code>; React components in PascalCase (<code>StadiumCard.jsx</code>), hooks/helpers in camelCase.</li>
+  <li>REST naming: plural resources, nouns in paths, HTTP verbs for actions (<code>PATCH /owners/venues/{id}/pause</code>), one version prefix <code>/api/v1</code>.</li>
+  <li>Constants in UPPER_CASE (<code>DEPOSIT_PERCENT</code>, <code>ACTIVE_STATUSES</code>, <code>MAX_PHOTOS</code>); async/await everywhere; Prettier formatting on the backend and ESLint (react-hooks rules) on the frontend.</li>
+  <li>One response helper (<code>sendSuccess</code>) and one error type (<code>AppError</code>) so every endpoint answers in the same shape.</li>
+</ul>
+
+<h3>Modular code &amp; reusability</h3>
+<ul>
+  <li>Each module has its own route, validator and controller file; shared logic lives in <code>utils/</code> (e.g. <code>bookingTime.js</code> builds slots and handles stadiums that close after midnight; <code>ApiFeatures</code> powers every list page).</li>
+  <li>The same <code>protect</code> / <code>allowedTo</code> middleware secures all routers; the same upload middleware validates every image.</li>
+  <li>On the frontend, mappers convert API objects into the shapes the components use, so changing the API affects one file instead of many pages.</li>
+</ul>
+
+<h3>Security &amp; error handling</h3>
+<pre class="code"><span class="c">// Express 5 sends errors thrown in async controllers to the error handler,</span>
+<span class="c">// so controllers just throw an AppError with the right HTTP status.</span>
+<span class="k">if</span> (existing &amp;&amp; ACTIVE_STATUSES.includes(existing.status)) {
+  <span class="k">throw new</span> AppError(<span class="s">"This slot is already booked"</span>, 409);
+}
+
+<span class="c">// The database is the final guard against two players saving the same slot at once.</span>
+<span class="k">catch</span> (error) {
+  deleteFromCloudinary(receipt.public_id).catch(console.error);
+  <span class="k">if</span> (isUniqueViolation(error)) {          <span class="c">// PostgreSQL error 23505</span>
+    <span class="k">throw new</span> AppError(<span class="s">"This slot was just booked, please pick another"</span>, 409);
+  }
+  <span class="k">throw</span> error;
+}</pre>
+<ul>
+  <li>Central <code>errorHandler</code>: maps Multer errors (413 for too large), hides the message of unexpected 5xx errors in production, logs them on the server, and never leaks stack traces outside development.</li>
+  <li><code>notFound</code> returns a JSON 404 for unknown API routes.</li>
+  <li>Login compares against a dummy bcrypt hash when the e-mail does not exist, so response time does not reveal registered e-mails.</li>
+  <li>Uploads are checked before anything is stored: images JPEG/PNG/WebP up to 5 MB; receipts JPG/PNG/PDF up to 10 MB.</li>
+</ul>
+
+<h2 data-toc="5.2 Version Control &amp; Collaboration">5.2 Version Control &amp; Collaboration</h2>
+<table class="kv compact">
+  <tr><th>Main repository</th><td><a>https://github.com/omar-gamal18/El3abha</a> (public) – backend, and since 4 Dec 2026 the integrated frontend in <code>Frontend/</code></td></tr>
+  <tr><th>Frontend repository</th><td><a>https://github.com/habiba-mahfouz/El3abha</a> (public, branch <code>Final</code>) – the frontend team’s repository</td></tr>
+  <tr><th>History</th><td>Main repository: 88 commits on <code>main</code> from 20 Oct to 6 Dec 2026</td></tr>
+</table>
+<h3>Branching strategy &amp; workflow</h3>
+<ul>
+  <li><strong>Fork &amp; pull request workflow.</strong> The team leader owns the main repository. Ahmed Arafa worked on his own <strong>fork</strong> and sent his backend work as <strong>pull requests</strong>, which the team leader reviewed and brought into <code>main</code>. The frontend team worked the same way on GitHub with pull requests.</li>
+  <li><code>main</code> is the stable branch that always runs; the frontend repository uses <code>Final</code> as its default branch.</li>
+  <li>The frontend was first developed against mock data in its own repository, then moved into the main repository and connected to the real API (API client, services and mappers) on 4 Dec 2026.</li>
+</ul>
+<h3>Commit history &amp; documentation</h3>
+<p>Commit messages name the change (for example <em>“init prisma”</em>, <em>“feat: add API client, catalog, and mappers for sports venue booking system”</em>). The root <code>README.md</code> documents setup, scripts, environment variables, the API and known limitations, and the API itself is documented in Swagger.</p>
+<h3>CI/CD</h3>
+<p>No CI/CD pipeline is configured yet; builds and checks are run locally (<code>npm run lint</code>, <code>npm run build</code>). Adding a GitHub Actions workflow is planned (see 4.17).</p>
+
+<h2 data-toc="5.3 Deployment &amp; Execution">5.3 Deployment &amp; Execution</h2>
+<h3>System requirements</h3>
+<table class="compact">
+  <tr><th style="width:25%">Software</th><td>Node.js 22.18+ or 24.11+ (required by Prisma 8), npm, PostgreSQL 15+, Git</td></tr>
+  <tr><th>Accounts</th><td>Cloudinary (image uploads), Resend (e-mails – any placeholder key works locally if e-mails are not needed)</td></tr>
+  <tr><th>Hardware</th><td>Any machine that runs Node.js and PostgreSQL; ~1 GB free disk for dependencies</td></tr>
+</table>
+<h3>Installation &amp; configuration</h3>
+<pre class="code"><span class="c"># 1. clone and install (the root postinstall installs Backend and Frontend too)</span>
+git clone https://github.com/omar-gamal18/El3abha.git
+cd El3abha
+npm install
+<span class="c"># 2. configure the API</span>
+cp Backend/.env.example Backend/.env     <span class="c"># then fill in the values below</span>
+<span class="c"># 3. create the database tables and load demo data</span>
+npm run migrate
+npm run seed --prefix Backend
+<span class="c"># 4. run API (http://localhost:5000) and web app (http://localhost:5173) together</span>
+npm run dev</pre>
+<table class="compact">
+  <thead><tr><th style="width:32%">Variable (Backend/.env)</th><th>Purpose</th></tr></thead>
+  <tr><td><code>DATABASE_URL</code></td><td>PostgreSQL connection string</td></tr>
+  <tr><td><code>PORT</code>, <code>NODE_ENV</code></td><td>API port (5000); <em>development</em> shows error details, <em>production</em> makes cookies Secure</td></tr>
+  <tr><td><code>JWT_ACCESS_SECRET</code>, <code>JWT_REFRESH_SECRET</code></td><td>Long random strings for signing tokens</td></tr>
+  <tr><td><code>JWT_ACCESS_EXPIRES_MINUTES</code>, <code>JWT_REFRESH_EXPIRES_DAYS</code></td><td>Token lifetimes (e.g. <code>15m</code>, <code>30</code>)</td></tr>
+  <tr><td><code>CLOUDINARY_CLOUD_NAME</code>, <code>_API_KEY</code>, <code>_API_SECRET</code></td><td>Photo, profile picture and receipt storage</td></tr>
+  <tr><td><code>RESEND_API_KEY</code>, <code>SUPPORT_EMAIL</code></td><td>Reset-code e-mails; where Contact us alerts go (optional)</td></tr>
+  <tr><td><code>CLIENT_URL</code></td><td>Only if the frontend runs on another domain</td></tr>
+</table>
+<p>The frontend needs no configuration in development: Vite proxies <code>/api</code> to <code>http://localhost:5000</code>.</p>
+<h3>Execution guide</h3>
+<ul>
+  <li>Web app: <code>http://localhost:5173</code> · API: <code>http://localhost:5000/api/v1</code> · API docs: <code>http://localhost:5000/api/v1/docs</code></li>
+  <li>Production-style run on one port: <code>npm run build</code> then <code>npm run prod</code> → everything on <code>http://localhost:5000</code>.</li>
+  <li>Demo accounts are listed in the appendix (all use the password <code>Password123</code>); re-running the seed only replaces the <code>@el3abha.test</code> accounts.</li>
+</ul>
+<h3>Executable files &amp; deployment link</h3>
+<p>There is no packaged executable: the production build (<code>Frontend/dist</code>) is served by the Node.js API. No public link yet (see 4.17).</p>
+
+<!-- ============================ 6 ============================ -->
+<h1 data-toc="6. Testing &amp; Quality Assurance"><span class="num">6.</span>Testing &amp; Quality Assurance</h1>
+
+<h2 data-toc="6.1 Test Plan">6.1 Test Plan</h2>
+<table class="kv compact">
+  <tr><th>Objective</th><td>Show that the main business rules, security rules and error handling of the API behave as specified, and that every page of each role loads correctly.</td></tr>
+  <tr><th>Scope</th><td>Authentication, access control, stadiums, bookings, reviews, favorites, owner and admin endpoints, uploads, security headers, CORS, rate limiting; UI smoke test of all pages.</td></tr>
+  <tr><th>Approach</th><td>Black-box API tests against the running server (HTTP requests and expected status codes/messages) + manual UI walkthrough with the seed accounts. Tests that would create or change data were avoided or designed to be rejected, so the database is left unchanged.</td></tr>
+  <tr><th>Environment</th><td><!--ENV--></td></tr>
+  <tr><th>Test data</th><td>Seed accounts and stadiums from <code>Backend/scripts/seed.js</code> plus data created while developing.</td></tr>
+  <tr><th>Entry / exit criteria</th><td>Entry: API and database running, seed loaded. Exit: all test cases executed; every failure either fixed or recorded as a bug.</td></tr>
+</table>
+
+<h2 data-toc="6.2 Test Cases &amp; Results">6.2 Test Cases &amp; Results</h2>
+<!--TESTSUMMARY-->
+<!--TESTS-->
+
+<h2 data-toc="6.3 UI Smoke Test">6.3 UI Smoke Test</h2>
+<p>Every page of every role was opened in Chrome (1440 × 900) with the seed accounts, using the running frontend connected to the real API. All pages loaded without JavaScript errors; one display bug was found (BUG-03).</p>
+<!--SMOKE-->
+
+<h2 data-toc="6.4 Automated Testing">6.4 Automated Testing</h2>
+<p>The project has <strong>no unit-test suite yet</strong> (the original proposal planned Jest + Supertest; it was not implemented in time, and <code>npm test</code> in the backend is still the default placeholder). For this documentation the API test cases in 6.2 were automated as a Node.js script, <code>docs/testing/api-tests.mjs</code>, which logs in with the seed accounts, sends each request and compares the status code with the expected one:</p>
+<pre class="code">node docs/testing/api-tests.mjs http://localhost:5000/api/v1 results.json</pre>
+<p>Adding a proper Jest + Supertest suite running in CI is the first item of the improvement plan.</p>
+
+<h2 data-toc="6.5 Bug Reports">6.5 Bug Reports</h2>
+<table class="compact">
+  <thead><tr><th style="width:8%">ID</th><th style="width:15%">Title</th><th>Description &amp; cause</th><th style="width:34%">Resolution</th><th style="width:8%">Status</th></tr></thead>
+  <tr><td>BUG-01</td><td>Two players could book the same slot</td><td><strong>Severity: High.</strong> When two players submitted the same stadium, date and time at almost the same moment, both requests passed the “is this slot free?” check before either was saved, so two bookings were created for one slot (a race condition).</td><td>Added a <strong>unique index on (venueId, date, startTime)</strong>. The database now accepts only the first insert; the second fails with PostgreSQL error 23505, which <code>isUniqueViolation()</code> turns into a 409 “This slot was just booked, please pick another”, and the second player’s uploaded receipt is deleted. The index was added in migration <code>20261130T0204</code> (constraint <code>Booking_venueId_date_startTime_key</code>); the availability pre-check is covered by {{T:TC-24}}.</td><td><span class="badge done">Fixed</span></td></tr>
+  <tr><td>BUG-02</td><td>Old sessions stay valid after a password change</td><td><strong>Severity: Medium (security).</strong> Found during the code review for this document. <code>protect</code> checks <code>passwordChangedAt</code>, but the User table has no such column and nothing sets it, so a refresh token issued before a password change (valid up to 30 days) keeps working.</td><td>Add <code>passwordChangedAt</code> to the schema, set it on reset/change password, and reject access and refresh tokens issued before it.</td><td><span class="badge open">Open</span></td></tr>
+  <tr><td>BUG-03</td><td>Opening hours show “NaN:NaN” on the stadium page</td><td><strong>Severity: Low (UI).</strong> Found in the UI smoke test. The “Open daily · …” line on Stadium details reads <code>openFrom</code>/<code>openTo</code>, but the API returns <code>openingTime</code>/<code>closingTime</code> and the mapper does not convert them, so the hours print as “NaN:NaN AM”.</td><td>Map <code>openingTime</code>/<code>closingTime</code> to hours in the stadium-details mapper.</td><td><span class="badge open">Open</span></td></tr>
+</table>
+
+<!-- ============================ 7 ============================ -->
+<h1 data-toc="7. Final Presentation &amp; Reports"><span class="num">7.</span>Final Presentation &amp; Reports</h1>
+
+<h2 data-toc="7.1 User Manual">7.1 User Manual</h2>
+<p>Open the web app at <code>http://localhost:5173</code> (or the deployed address). The navigation changes with the signed-in role.</p>
+
+<h3>Getting started (all users)</h3>
+<ol>
+  <li><strong>Sign up:</strong> click <em>Sign in → Sign up</em>, choose <em>User</em> (player) or <em>Stadium Owner</em>, then enter name, e-mail, Egyptian mobile number and a password of 8–20 characters with letters and numbers.</li>
+  <li><strong>Sign in</strong> with e-mail and password. You stay signed in for up to 30 days on that browser.</li>
+  <li><strong>Forgot password:</strong> on the sign-in page choose <em>Forgot password</em>, enter your e-mail, type the 6-digit code you receive (valid 10 minutes) and set a new password.</li>
+  <li>Admins sign in with the admin e-mail and password; admin accounts cannot be created from the website.</li>
+</ol>
+<div class="fig-row">
+  <figure><img src="img/app_auth_role.jpg"><figcaption>Figure 26 – Choose role.</figcaption></figure>
+  <figure><img src="img/app_auth_login.jpg"><figcaption>Figure 27 – Sign in.</figcaption></figure>
+</div>
+
+<h3>Player</h3>
+<ol>
+  <li><strong>Find a stadium:</strong> open <em>Stadiums</em>; search by name and filter by governorate, neighborhood, sport, price range, minimum rating and facilities.</li>
+  <li><strong>Choose a slot:</strong> open a stadium, pick a date, then pick a free time (taken and past times are disabled). The panel shows the total, the deposit to pay now (20%) and the amount to pay at the venue.</li>
+  <li><strong>Book:</strong> click <em>Continue to booking</em>, check your details, send the deposit to the shown InstaPay address, upload the receipt (JPG, PNG or PDF, max 10 MB) and confirm. The booking is <em>Pending</em> until the owner checks the receipt.</li>
+  <li><strong>Follow your bookings</strong> in <em>Bookings</em>: tabs for Upcoming, Pending, Completed and Rejected (with the owner’s reason).</li>
+  <li><strong>Favorites:</strong> tap the heart on any stadium card; see them all in <em>Favorites</em>.</li>
+  <li><strong>Rate a stadium</strong> after a confirmed game has ended, from the stadium page.</li>
+  <li><strong>Profile:</strong> edit your details and picture, change your password or delete the account.</li>
+</ol>
+<div class="fig-row">
+  <figure><div class="crop" style="height:78mm"><img src="img/app_guest_stadiums.jpg"></div><figcaption>Figure 28 – Explore stadiums.</figcaption></figure>
+  <figure style="flex:0.4"><img src="img/app_guest_details_booking.jpg"><figcaption>Figure 29 – Slot picker and price split.</figcaption></figure>
+</div>
+<div class="fig-row">
+  <figure><img src="img/app_guest_details_top.jpg"><figcaption>Figure 30 – Stadium details.</figcaption></figure>
+  <figure><img src="img/app_player_history.jpg"><figcaption>Figure 31 – Booking history.</figcaption></figure>
+</div>
+
+<h3>Stadium owner</h3>
+<ol>
+  <li><strong>Add a stadium:</strong> <em>Add / edit stadium</em> → name, sport, pitch size and surface, description, hourly price, slot length, address and map location, contact phone, InstaPay address, facilities, opening and closing time, and 1–10 photos. It is sent to the admin and shows as <em>Pending</em> in <em>Stadium listings</em>.</li>
+  <li><strong>Edit, pause, resume or delete</strong> a stadium from <em>Stadium listings</em>. Changing the location of an approved stadium, or editing a rejected one, sends it back for approval.</li>
+  <li><strong>Availability:</strong> see the week’s slots (available, booked / to review, blocked), change the opening hours, and block a time range with a reason (e.g. maintenance).</li>
+  <li><strong>Bookings:</strong> open a pending request, check the receipt, then <em>Confirm</em> or <em>Reject</em> with a reason. Export the month’s bookings to CSV.</li>
+  <li><strong>Overview &amp; Earnings:</strong> monthly earnings, bookings, occupancy, deposits received through InstaPay and amounts to collect at the venue; export to CSV.</li>
+</ol>
+<div class="fig-row">
+  <figure><img src="img/app_owner_overview.jpg"><figcaption>Figure 32 – Owner overview.</figcaption></figure>
+  <figure><img src="img/app_owner_availability.jpg"><figcaption>Figure 33 – Availability and blocked times.</figcaption></figure>
+</div>
+
+<h3>Admin</h3>
+<ol>
+  <li><strong>Overview:</strong> active players and owners, approved stadiums, monthly bookings, booking value and recent activity.</li>
+  <li><strong>Stadium approvals:</strong> pick a stadium from the queue, check it against the checklist, then <em>Approve</em> or <em>Reject with reason</em>.</li>
+  <li><strong>Users &amp; owners:</strong> filter by all, players, owners or suspended; <em>Suspend</em> or <em>Restore</em> an account (suspending an owner also pauses their stadiums).</li>
+  <li><strong>Bookings:</strong> view all bookings on the platform with their status and details.</li>
+  <li><strong>Messages:</strong> read Contact us messages and mark them read or resolved, or delete them.</li>
+</ol>
+<div class="fig-row">
+  <figure><img src="img/app_admin_overview.jpg"><figcaption>Figure 34 – Admin overview.</figcaption></figure>
+  <figure><img src="img/app_admin_approvals.jpg"><figcaption>Figure 35 – Stadium approvals.</figcaption></figure>
+</div>
+
+<h2 data-toc="7.2 Technical Documentation">7.2 Technical Documentation</h2>
+<table class="compact avoid">
+  <thead><tr><th style="width:30%">Topic</th><th>Where to find it</th></tr></thead>
+  <tr><td>System architecture</td><td>Section 4.4 (architecture), 4.13 (deployment), 4.14 (components)</td></tr>
+  <tr><td>Database schema</td><td>Section 4.5 and <code>Backend/prisma/schema.prisma</code></td></tr>
+  <tr><td>API documentation</td><td>Section 4.15 and Swagger UI at <code>/api/v1/docs</code></td></tr>
+  <tr><td>Setup, scripts, configuration</td><td>Section 5.3 and the root <code>README.md</code></td></tr>
+  <tr><td>Behaviour (flows and states)</td><td>Sections 4.6 – 4.10</td></tr>
+</table>
+
+<h2 data-toc="7.3 Project Presentation">7.3 Project Presentation</h2>
+<p>The final presentation (<code>EL3ABHA.pdf</code>, 9 slides) introduces the project and walks through the platform role by role:</p>
+<table class="compact">
+  <thead><tr><th style="width:6%" class="c">Slide</th><th style="width:27%">Title</th><th>Content</th></tr></thead>
+  <tr><td class="c">1</td><td>EL3ABHA – A Smarter Way to Book Sports Stadiums</td><td>One-line pitch: a web platform connecting players, stadium owners and administrators across Egypt, with live slot scheduling and verified deposits (React 19, Express 5, PostgreSQL).</td></tr>
+  <tr><td class="c">2</td><td>Problem &amp; Solution</td><td>The old way (going to the venue to check slots, newcomers who cannot find places to play, venues that are hard to find) against the El3abha way (live free slots, approved local venues, simple InstaPay booking with a 20% deposit).</td></tr>
+  <tr><td class="c">3</td><td>Technology stack and team roles</td><td>Frontend and backend stack, and each team member’s area.</td></tr>
+  <tr><td class="c">4</td><td>User personas</td><td>Guest, Player, Stadium Owner and Admin, and what each can do.</td></tr>
+  <tr><td class="c">5</td><td>Player journey</td><td>Discover and filter stadiums; choose a slot and pay the deposit; booking history and favorites.</td></tr>
+  <tr><td class="c">6</td><td>Owner operations</td><td>Stadium listings and photos; weekly hours and blocked times; confirming bookings and tracking earnings.</td></tr>
+  <tr><td class="c">7</td><td>Platform governance</td><td>The admin console.</td></tr>
+  <tr><td class="c">8</td><td>Booking in 5 steps</td><td>Discover a stadium → view details → select a slot → submit the deposit → the owner confirms.</td></tr>
+  <tr><td class="c">9</td><td>Thank you</td><td>Questions.</td></tr>
+</table>
+
+<h2 data-toc="7.4 Video Demonstration">7.4 Video Demonstration</h2>
+<p>Optional deliverable – link to be added if a demo video is recorded.</p>
+
+<h2 data-toc="7.5 Project Infographic">7.5 Project Infographic</h2>
+<p>A one-slide project infographic is delivered as a separate image (<code>Info Graphic.jpg</code>) following the DEPI infographic template.</p>
+
+<h3 style="margin-top:14pt">Appendix · Demo accounts (password <code>Password123</code> for all)</h3>
+<table class="compact" style="margin-bottom:0">
+  <thead><tr><th>Role</th><th>E-mail</th><th>Notes</th></tr></thead>
+  <tr><td>Admin</td><td><code>admin@el3abha.test</code></td><td>Platform control</td></tr>
+  <tr><td>Owner</td><td><code>owner@el3abha.test</code></td><td>Nasr City, Maadi, New Cairo + 1 pending stadium</td></tr>
+  <tr><td>Owner</td><td><code>owner2@el3abha.test</code></td><td>Zayed, Dokki, Smouha + 1 rejected stadium</td></tr>
+  <tr><td>Player</td><td><code>player@el3abha.test</code></td><td>Has a finished game at Maadi that is not rated yet</td></tr>
+  <tr><td>Player</td><td><code>player2@el3abha.test</code> … <code>player4@el3abha.test</code></td><td>Extra bookings and reviews</td></tr>
+</table>
+
+</body>
+</html>

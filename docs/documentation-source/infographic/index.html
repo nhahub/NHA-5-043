@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>El3abha Infographic</title>
+<script src="icons.js"></script>
+<style>
+:root {
+  --navy: #0f2557; --navy2: #1a3f8f; --ink: #14254a; --muted: #44557a;
+  --blue: #1f5ad1; --purple: #6b3fc9; --green: #23924a;
+  --orange: #f59e0b; --cyan: #06b6d4; --gold: #f2b01e;
+  --line: rgba(31, 90, 209, .15);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1280px; height: 720px; }
+body {
+  position: relative; overflow: hidden;
+  font-family: "Segoe UI", system-ui, sans-serif; color: var(--ink);
+  background:
+    radial-gradient(760px 380px at 6% 2%, #ffffff 0%, rgba(255,255,255,0) 62%),
+    radial-gradient(620px 360px at 100% 100%, #d5e5fb 0%, rgba(213,229,251,0) 72%),
+    linear-gradient(165deg, #f6f9ff 0%, #eaf1fc 55%, #dfe9f9 100%);
+}
+.ic { display: inline-block; width: 1em; height: 1em; flex: none; }
+.ic svg { width: 100%; height: 100%; display: block; }
+
+/* header */
+#depi { position: absolute; left: 24px; top: 20px; display: flex; align-items: center; gap: 14px; }
+#depi .mark { width: 65px; height: 54px; overflow: hidden; position: relative; flex: none; }
+#depi .mark img { position: absolute; width: 139.4px; left: -33.7px; top: -4.8px; mix-blend-mode: multiply; }
+#depi .bar { width: 1.5px; height: 48px; background: #b8c7e3; }
+#depi .t1 { font-size: 15px; font-weight: 600; color: var(--navy); white-space: nowrap; }
+#depi .t1 b { font-size: 19px; font-weight: 800; letter-spacing: .5px; margin-right: 4px; }
+#depi .t2 { font-size: 13.5px; color: #2a3d66; margin-top: 3px; white-space: nowrap; }
+#depi .t2 b { color: var(--navy); }
+
+#brand { position: absolute; left: 0; right: 0; top: 10px; display: flex; flex-direction: column; align-items: center; }
+#logo { width: 294px; height: 64px; overflow: hidden; position: relative; }
+#logo img { position: absolute; width: 303.3px; left: -6.9px; top: -47.3px; mix-blend-mode: multiply; }
+#pill {
+  margin-top: 6px; padding: 5px 24px; border-radius: 99px; color: #fff; font-weight: 700; font-size: 16px; letter-spacing: .2px;
+  background: linear-gradient(90deg, var(--navy), var(--navy2)); box-shadow: 0 6px 16px rgba(15,37,87,.22);
+}
+#tag { margin-top: 6px; font-size: 16px; font-weight: 700; font-style: italic; color: var(--navy); letter-spacing: .3px; }
+#tag i { color: var(--orange); font-style: normal; margin: 0 6px; }
+
+#stadium { position: absolute; right: 14px; top: 6px; width: 390px; height: 134px; }
+
+/* cards */
+.card {
+  position: absolute; border-radius: 14px; overflow: hidden;
+  background: rgba(255,255,255,.86); border: 1px solid var(--line);
+  box-shadow: 0 8px 22px rgba(15,37,87,.08), inset 0 1px 0 rgba(255,255,255,.9);
+}
+.tab {
+  position: absolute; left: 0; top: 0; height: 40px; padding: 0 24px 0 7px; display: flex; align-items: center; gap: 10px;
+  background: linear-gradient(90deg, var(--navy), var(--navy2)); color: #fff; font-weight: 700; font-size: 18px;
+  border-radius: 13px 0 20px 0;
+}
+.tab.center { left: 50%; transform: translateX(-50%); border-radius: 0 0 16px 16px; padding: 0 30px; }
+.bub { width: 30px; height: 30px; border-radius: 50%; background: #fff; color: var(--navy); display: grid; place-items: center; }
+.bub .ic { font-size: 18px; }
+.hd { display: flex; align-items: center; gap: 9px; height: 38px; padding: 0 14px; color: #fff; font-weight: 700; font-size: 16.5px; }
+.hd .ic { font-size: 19px; }
+.hd.navy { background: linear-gradient(90deg, var(--navy), var(--navy2)); }
+.hd.blue { background: linear-gradient(90deg, #1847b5, #3172e6); }
+.hd.purple { background: linear-gradient(90deg, #5a2fb5, #8156dd); }
+.hd.green { background: linear-gradient(90deg, #1b7a3b, #2fa65a); }
+
+ul.dots { list-style: none; }
+ul.dots li { position: relative; padding-left: 16px; font-size: 13.5px; line-height: 1.32; margin: 0 0 7px; color: var(--ink); }
+ul.dots li::before { content: ""; position: absolute; left: 1px; top: 6px; width: 7px; height: 7px; border-radius: 2px; background: var(--blue); }
+
+ul.checks { list-style: none; padding: 11px 14px 0; }
+ul.checks li { display: flex; align-items: center; gap: 8px; font-size: 13.2px; line-height: 1.2; margin-bottom: 7.5px; color: var(--ink); white-space: nowrap; }
+ul.checks li .ic { font-size: 16px; }
+.blue-c .ic { color: var(--blue); } .purple-c .ic { color: var(--purple); } .green-c .ic { color: var(--green); }
+.hd { position: relative; overflow: hidden; }
+.hd .wm { position: absolute; right: 10px; top: 50%; transform: translateY(-50%) rotate(-10deg); color: #fff; opacity: .2; }
+.hd .wm .ic { font-size: 50px; }
+
+/* row 1 */
+#challenge { left: 16px; top: 152px; width: 330px; height: 148px; }
+#challenge .body { position: absolute; left: 16px; right: 14px; top: 54px; display: flex; gap: 14px; align-items: center; }
+#solution { left: 356px; top: 152px; width: 360px; height: 148px; }
+#solution .body { position: absolute; left: 18px; right: 16px; top: 54px; display: flex; gap: 18px; align-items: center; }
+.illus { width: 82px; height: 82px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #dbe8ff 70%); border: 1px solid #cfdcf6; }
+.illus .ic { font-size: 44px; color: var(--blue); }
+#solution .txt { font-size: 15.5px; line-height: 1.4; color: var(--ink); }
+#solution .txt b { color: var(--navy); }
+
+#roles { left: 726px; top: 152px; width: 538px; height: 148px; }
+#roles .cols { position: absolute; left: 0; right: 0; top: 44px; bottom: 10px; display: grid; grid-template-columns: 1fr 1fr 1fr; }
+#roles .col { display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+#roles .col + .col::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 10px; width: 1px; background: #d4def0; }
+.av { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; color: #fff; box-shadow: 0 6px 14px rgba(15,37,87,.18); }
+.av .ic { font-size: 28px; }
+.av.blue { background: linear-gradient(145deg, #3b82f6, #1847b5); }
+.av.purple { background: linear-gradient(145deg, #9b74ee, #5a2fb5); }
+.av.green { background: linear-gradient(145deg, #45c06f, #1b7a3b); }
+.rp { margin-top: -8px; padding: 3px 18px; border-radius: 99px; color: #fff; font-weight: 700; font-size: 15px; position: relative; }
+.rp.blue { background: #1f5ad1; } .rp.purple { background: #6b3fc9; } .rp.green { background: #23924a; }
+.cap { margin-top: 5px; font-size: 12.8px; color: var(--muted); font-weight: 600; }
+
+/* row 2 */
+#player { left: 16px; top: 314px; width: 276px; height: 166px; }
+#owner { left: 302px; top: 314px; width: 270px; height: 166px; }
+#admin { left: 582px; top: 314px; width: 258px; height: 166px; }
+#flow { left: 850px; top: 314px; width: 414px; height: 166px; }
+#flow .steps { position: absolute; left: 10px; right: 10px; top: 58px; display: flex; align-items: flex-start; justify-content: space-between; }
+.step { width: 66px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.step .c { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; color: #fff; box-shadow: 0 5px 12px rgba(15,37,87,.16); }
+.step .c .ic { font-size: 24px; }
+.step .l { margin-top: 8px; font-size: 12.6px; font-weight: 600; line-height: 1.22; color: var(--ink); }
+.arrow { margin-top: 15px; color: #8aa0c8; font-size: 18px; }
+.arrow .ic { font-size: 18px; }
+.s1 { background: linear-gradient(145deg, #3b82f6, #1847b5); }
+.s2 { background: linear-gradient(145deg, #2f8cf0, #1a5fc2); }
+.s3 { background: linear-gradient(145deg, #9b74ee, #5a2fb5); }
+.s4 { background: linear-gradient(145deg, #22c3e0, #0b8fae); }
+.s5 { background: linear-gradient(145deg, #45c06f, #1b7a3b); }
+
+/* row 3 */
+#arch { left: 16px; top: 494px; width: 512px; height: 160px; }
+#arch .boxes { position: absolute; left: 12px; right: 12px; top: 50px; display: flex; align-items: center; justify-content: space-between; }
+.box { width: 104px; height: 94px; border-radius: 12px; border: 1px solid #cfdcf6; background: linear-gradient(180deg, #ffffff, #eef4ff);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 4px; }
+.box .ic { font-size: 26px; color: var(--blue); }
+.box .n { font-size: 13px; font-weight: 700; color: var(--navy); margin-top: 4px; line-height: 1.15; }
+.box .s { font-size: 11.2px; color: var(--muted); margin-top: 2px; line-height: 1.2; }
+.box.core { background: linear-gradient(150deg, #3b82f6, #1847b5); border-color: transparent; box-shadow: 0 8px 18px rgba(24,71,181,.3); }
+.box.core .ic, .box.core .n, .box.core .s { color: #fff; }
+#arch .arrow { margin-top: 0; }
+
+#stack { left: 540px; top: 494px; width: 466px; height: 160px; }
+#stack .grid { position: absolute; left: 10px; right: 10px; top: 49px; display: grid; grid-template-columns: repeat(5, 1fr); row-gap: 8px; }
+.tech { display: flex; flex-direction: column; align-items: center; }
+.tile { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; color: #fff; box-shadow: 0 3px 8px rgba(15,37,87,.18); font-weight: 800; }
+.tile .ic { font-size: 19px; }
+.tech span { margin-top: 3px; font-size: 11.8px; line-height: 15px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+
+#outcomes { left: 1018px; top: 494px; width: 246px; height: 160px; }
+#outcomes .hd .ic { color: var(--gold); }
+#outcomes ul.checks { padding-top: 13px; }
+#outcomes ul.checks li { font-size: 13.4px; font-weight: 600; margin-bottom: 9px; }
+#outcomes ul.checks li .ic { color: var(--green); font-size: 17px; }
+
+/* footer */
+#foot {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 54px; display: flex; align-items: center; justify-content: center; gap: 14px;
+  background: linear-gradient(90deg, #0c1f4a, #173a85 50%, #0c1f4a); color: #fff;
+  font-size: 17px; font-weight: 600; font-style: italic; letter-spacing: 3.2px;
+}
+#foot .ic { font-size: 22px; color: var(--orange); }
+#foot::before { content: ""; position: absolute; left: 0; right: 0; top: -3px; height: 3px; background: linear-gradient(90deg, rgba(245,158,11,0), var(--orange) 30%, var(--cyan) 70%, rgba(6,182,212,0)); }
+#balls { position: absolute; left: 22px; bottom: 9px; display: flex; gap: 10px; opacity: .22; }
+#turf { position: absolute; right: 0; bottom: 0; width: 210px; height: 54px; background: linear-gradient(100deg, rgba(36,133,63,0) 0%, rgba(36,133,63,.55) 60%, rgba(52,170,90,.85) 100%); clip-path: polygon(30% 0, 100% 0, 100% 100%, 0 100%); }
+</style>
+</head>
+<body>
+
+<div id="depi">
+  <div class="mark"><img src="depi.png" alt="DEPI"></div>
+  <div class="bar"></div>
+  <div>
+    <div class="t1"><b>DEPI</b> | Digital Egypt Pioneers Initiative</div>
+    <div class="t2"><b>Track:</b> React Front End Web Development</div>
+  </div>
+</div>
+
+<div id="brand">
+  <div id="logo"><img src="logo.png" alt="El3abha"></div>
+  <div id="pill">Sports Stadium Booking &amp; Management Platform</div>
+  <div id="tag">Book<i>•</i>Manage<i>•</i>Enjoy</div>
+</div>
+
+<div id="stadium">
+<svg viewBox="0 0 390 134" width="390" height="134">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcd6fa"/><stop offset="1" stop-color="#e8f1fe"/></linearGradient>
+    <linearGradient id="stand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d5cbc"/><stop offset="1" stop-color="#143479"/></linearGradient>
+    <linearGradient id="turf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fb05c"/><stop offset="1" stop-color="#218240"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#fffbe6" stop-opacity="1"/><stop offset=".35" stop-color="#fff6c9" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="fade" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".28" stop-color="#fff" stop-opacity="1"/></linearGradient>
+    <pattern id="crowd" width="7" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#9fc0f5" opacity=".55"/><circle cx="5.5" cy="4.6" r="1" fill="#ffffff" opacity=".35"/></pattern>
+    <mask id="m"><rect width="390" height="134" fill="url(#fade)"/></mask>
+  </defs>
+  <g mask="url(#m)">
+    <rect width="390" height="134" rx="14" fill="url(#sky)"/>
+    <path d="M0,70 Q195,26 390,70 L390,108 Q195,74 0,108 Z" fill="url(#stand)"/>
+    <path d="M0,70 Q195,26 390,70 L390,108 Q195,74 0,108 Z" fill="url(#crowd)"/>
+    <path d="M0,82 Q195,40 390,82" fill="none" stroke="#5b86d6" stroke-width="1" opacity=".6"/>
+    <path d="M0,95 Q195,57 390,95" fill="none" stroke="#5b86d6" stroke-width="1" opacity=".6"/>
+    <path d="M38,104 L352,104 L390,134 L0,134 Z" fill="url(#turf)"/>
+    <path d="M77,104 L116,104 L104,134 L56,134 Z M155,104 L194,104 L194,134 L152,134 Z M233,104 L272,104 L286,134 L240,134 Z M311,104 L352,104 L382,134 L334,134 Z" fill="#ffffff" opacity=".07"/>
+    <g fill="none" stroke="#ffffff" stroke-width="1.3" opacity=".9">
+      <path d="M38,104 L352,104 L390,134 M0,134 L38,104"/>
+      <path d="M195,104 L195,134"/>
+      <ellipse cx="195" cy="119" rx="24" ry="7"/>
+      <path d="M38,104 L78,104 L70,124 L22,124"/>
+      <path d="M352,104 L312,104 L320,124 L368,124"/>
+    </g>
+    <g stroke="#0f2557" stroke-width="2.2"><path d="M70,104 L74,28"/><path d="M320,104 L316,28"/></g>
+    <rect x="62" y="18" width="24" height="12" rx="2" fill="#0f2557"/>
+    <rect x="304" y="18" width="24" height="12" rx="2" fill="#0f2557"/>
+    <g fill="#fff7d1"><circle cx="68" cy="24" r="2.2"/><circle cx="74" cy="24" r="2.2"/><circle cx="80" cy="24" r="2.2"/><circle cx="310" cy="24" r="2.2"/><circle cx="316" cy="24" r="2.2"/><circle cx="322" cy="24" r="2.2"/></g>
+    <circle cx="74" cy="26" r="30" fill="url(#glow)"/>
+    <circle cx="316" cy="26" r="30" fill="url(#glow)"/>
+  </g>
+</svg>
+</div>
+
+<div class="card" id="challenge">
+  <div class="tab"><span class="bub"><i class="ic" data-i="target"></i></span>Challenge</div>
+  <div class="body">
+    <div class="illus">
+      <svg viewBox="0 0 64 48" width="64" height="48">
+        <ellipse cx="32" cy="29" rx="30" ry="15" fill="#1847b5"/>
+        <ellipse cx="32" cy="26.5" rx="30" ry="13.5" fill="#3b82f6"/>
+        <ellipse cx="32" cy="27" rx="21" ry="8" fill="#2fa65a"/>
+        <path d="M32 19v16" stroke="#fff" stroke-width="1"/>
+        <ellipse cx="32" cy="27" rx="4" ry="1.8" fill="none" stroke="#fff" stroke-width="1"/>
+        <path d="M14 13V3 M50 13V3 M32 9V0" stroke="#0f2557" stroke-width="1.6"/>
+        <path d="M14 3l7 2.2-7 2.2z M50 3l7 2.2-7 2.2z M32 0l7 2.2-7 2.2z" fill="#f59e0b"/>
+      </svg>
+    </div>
+    <ul class="dots">
+      <li>Finding suitable sports venues</li>
+      <li>Coordinating availability and reservations</li>
+      <li>Managing venue operations</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card" id="solution">
+  <div class="tab"><span class="bub"><i class="ic" data-i="lightbulb"></i></span>Solution</div>
+  <div class="body">
+    <div class="illus"><i class="ic" data-i="calendar-clock"></i></div>
+    <ul class="dots"><li class="txt">One platform for <b>players</b>, <b>stadium owners</b>, and <b>administrators</b>.</li></ul>
+  </div>
+</div>
+
+<div class="card" id="roles">
+  <div class="tab center">User Roles</div>
+  <div class="cols">
+    <div class="col"><div class="av blue"><i class="ic" data-i="user"></i></div><div class="rp blue">Player</div><div class="cap">Book &amp; Enjoy</div></div>
+    <div class="col"><div class="av purple"><i class="ic" data-i="store"></i></div><div class="rp purple">Owner</div><div class="cap">Manage &amp; Earn</div></div>
+    <div class="col"><div class="av green"><i class="ic" data-i="shield-check"></i></div><div class="rp green">Admin</div><div class="cap">Control &amp; Monitor</div></div>
+  </div>
+</div>
+
+<div class="card" id="player">
+  <div class="hd blue"><i class="ic" data-i="user"></i>Player Experience<span class="wm"><i class="ic" data-i="footprints"></i></span></div>
+  <ul class="checks blue-c">
+    <li><i class="ic" data-i="circle-check"></i>Browse and filter stadiums</li>
+    <li><i class="ic" data-i="circle-check"></i>View details and reviews</li>
+    <li><i class="ic" data-i="circle-check"></i>Book time slots</li>
+    <li><i class="ic" data-i="circle-check"></i>Favorites and booking history</li>
+    <li><i class="ic" data-i="circle-check"></i>Profile management</li>
+  </ul>
+</div>
+
+<div class="card" id="owner">
+  <div class="hd purple"><i class="ic" data-i="store"></i>Owner Workspace<span class="wm"><i class="ic" data-i="building-2"></i></span></div>
+  <ul class="checks purple-c">
+    <li><i class="ic" data-i="circle-check"></i>Overview dashboard</li>
+    <li><i class="ic" data-i="circle-check"></i>Stadium listings and add/edit</li>
+    <li><i class="ic" data-i="circle-check"></i>Availability and opening hours</li>
+    <li><i class="ic" data-i="circle-check"></i>Booking management</li>
+    <li><i class="ic" data-i="circle-check"></i>Earnings and CSV export</li>
+  </ul>
+</div>
+
+<div class="card" id="admin">
+  <div class="hd green"><i class="ic" data-i="shield-check"></i>Admin Console<span class="wm"><i class="ic" data-i="user-cog"></i></span></div>
+  <ul class="checks green-c">
+    <li><i class="ic" data-i="circle-check"></i>Overview and statistics</li>
+    <li><i class="ic" data-i="circle-check"></i>Manage users and owners</li>
+    <li><i class="ic" data-i="circle-check"></i>Approve stadiums</li>
+    <li><i class="ic" data-i="circle-check"></i>Monitor all bookings</li>
+    <li><i class="ic" data-i="circle-check"></i>Handle Contact us messages</li>
+  </ul>
+</div>
+
+<div class="card" id="flow">
+  <div class="hd navy"><i class="ic" data-i="workflow"></i>Booking Workflow</div>
+  <div class="steps">
+    <div class="step"><div class="c s1"><i class="ic" data-i="search"></i></div><div class="l">Discover<br>Stadium</div></div>
+    <div class="arrow"><i class="ic" data-i="chevron-right"></i></div>
+    <div class="step"><div class="c s2"><i class="ic" data-i="calendar-days"></i></div><div class="l">View<br>Details</div></div>
+    <div class="arrow"><i class="ic" data-i="chevron-right"></i></div>
+    <div class="step"><div class="c s3"><i class="ic" data-i="clock"></i></div><div class="l">Select<br>Slot</div></div>
+    <div class="arrow"><i class="ic" data-i="chevron-right"></i></div>
+    <div class="step"><div class="c s4"><i class="ic" data-i="receipt"></i></div><div class="l">Submit<br>Deposit</div></div>
+    <div class="arrow"><i class="ic" data-i="chevron-right"></i></div>
+    <div class="step"><div class="c s5"><i class="ic" data-i="circle-check"></i></div><div class="l">Confirm<br>Booking</div></div>
+  </div>
+</div>
+
+<div class="card" id="arch">
+  <div class="hd navy"><i class="ic" data-i="network"></i>System Architecture</div>
+  <div class="boxes">
+    <div class="box"><i class="ic" data-i="users"></i><div class="n">Users</div><div class="s">Players, Owners,<br>Admins</div></div>
+    <div class="arrow"><i class="ic" data-i="arrow-right"></i></div>
+    <div class="box"><i class="ic" data-i="monitor"></i><div class="n">Web Application</div><div class="s">React + Vite</div></div>
+    <div class="arrow"><i class="ic" data-i="arrow-right"></i></div>
+    <div class="box core"><i class="ic" data-i="server"></i><div class="n">API</div><div class="s">Express.js</div></div>
+    <div class="arrow"><i class="ic" data-i="arrow-right"></i></div>
+    <div class="box"><i class="ic" data-i="database"></i><div class="n">Database</div><div class="s">PostgreSQL with<br>Prisma ORM</div></div>
+  </div>
+</div>
+
+<div class="card" id="stack">
+  <div class="hd navy"><i class="ic" data-i="code-xml"></i>Technology Stack</div>
+  <div class="grid">
+    <div class="tech"><div class="tile" style="background:#20232a;color:#61dafb"><i class="ic" data-i="atom"></i></div><span>React</span></div>
+    <div class="tech"><div class="tile" style="background:linear-gradient(135deg,#41d1ff,#bd34fe);color:#ffd62e"><i class="ic" data-i="zap" data-fill="#ffd62e"></i></div><span>Vite</span></div>
+    <div class="tech"><div class="tile" style="background:#ca4245"><i class="ic" data-i="route"></i></div><span>React Router</span></div>
+    <div class="tech"><div class="tile" style="background:#3c873a"><i class="ic" data-i="hexagon"></i></div><span>Node.js</span></div>
+    <div class="tech"><div class="tile" style="background:#2b2b2b;font-size:15px;font-style:italic">ex</div><span>Express.js</span></div>
+    <div class="tech"><div class="tile" style="background:#f25f5c"><i class="ic" data-i="feather"></i></div><span>Lucide React</span></div>
+    <div class="tech"><div class="tile" style="background:#f7df1e;color:#1b1b1b;font-size:14px;align-items:end;justify-items:end;padding:0 4px 2px 0">JS</div><span>JavaScript</span></div>
+    <div class="tech"><div class="tile" style="background:#38bdf8"><i class="ic" data-i="wind"></i></div><span>Tailwind CSS</span></div>
+    <div class="tech"><div class="tile" style="background:#336791"><i class="ic" data-i="database"></i></div><span>PostgreSQL</span></div>
+    <div class="tech"><div class="tile" style="background:#2d3748"><i class="ic" data-i="triangle"></i></div><span>Prisma ORM</span></div>
+  </div>
+</div>
+
+<div class="card" id="outcomes">
+  <div class="hd navy"><i class="ic" data-i="trophy"></i>Key Outcomes</div>
+  <ul class="checks">
+    <li><i class="ic" data-i="circle-check"></i>Easy Booking Experience</li>
+    <li><i class="ic" data-i="circle-check"></i>Efficient Management</li>
+    <li><i class="ic" data-i="circle-check"></i>Reliable &amp; Secure Platform</li>
+    <li><i class="ic" data-i="circle-check"></i>Better Player Experience</li>
+  </ul>
+</div>
+
+<div id="foot"><i class="ic" data-i="rocket"></i>A SMARTER WAY TO BOOK SPORTS STADIUMS</div>
+<div id="turf"></div>
+<div id="balls">
+  <svg viewBox="0 0 100 100" width="36" height="36"><g fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"><circle cx="50" cy="50" r="45"/><polygon points="50,32 67,44 60,64 40,64 33,44" fill="#fff"/><path d="M50 32V8 M67 44l22-7 M60 64l13 20 M40 64L27 84 M33 44l-22-7"/></g></svg>
+  <svg viewBox="0 0 100 100" width="24" height="24" style="margin-top:12px"><g fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"><circle cx="50" cy="50" r="45"/><polygon points="50,32 67,44 60,64 40,64 33,44" fill="#fff"/><path d="M50 32V8 M67 44l22-7 M60 64l13 20 M40 64L27 84 M33 44l-22-7"/></g></svg>
+</div>
+
+<script>
+for (const el of document.querySelectorAll("[data-i]")) {
+  const body = window.ICONS[el.dataset.i];
+  if (!body) { el.textContent = "?"; continue; }
+  const fill = el.dataset.fill || "none";
+  el.innerHTML = `<svg viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+}
+window.__ready = true;
+</script>
+</body>
+</html>

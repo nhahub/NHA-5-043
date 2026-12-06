@@ -1,0 +1,302 @@
+{
+  "runAt": "2026-12-06T10:56:48.626Z",
+  "base": "http://localhost:5000/api/v1",
+  "results": [
+    {
+      "id": "TC-01",
+      "area": "Auth",
+      "title": "Sign up with invalid data (bad email, short password, ADMIN role)",
+      "expected": "400 + a message per field",
+      "actual": "400: Name must be 2-30 characters, Invalid email address, Phone must be a valid Egyptian mobile number, Password must be 8-20 characters, Password must contain a number, Role must be PLAYER or OWNER",
+      "pass": true
+    },
+    {
+      "id": "TC-02",
+      "area": "Auth",
+      "title": "Sign up with an email that already exists",
+      "expected": "409 Email already exists",
+      "actual": "409: Email already exists",
+      "pass": true
+    },
+    {
+      "id": "TC-03",
+      "area": "Auth",
+      "title": "Log in with valid credentials (player)",
+      "expected": "200 + access token + httpOnly refresh cookie",
+      "actual": "200: token returned; cookie: Path=/api/v1/auth, HttpOnly, SameSite=Strict",
+      "pass": true
+    },
+    {
+      "id": "TC-04",
+      "area": "Auth",
+      "title": "Log in with a wrong password",
+      "expected": "401 Invalid email or password",
+      "actual": "401: Invalid email or password",
+      "pass": true
+    },
+    {
+      "id": "TC-05",
+      "area": "Auth",
+      "title": "Log in with an email that does not exist",
+      "expected": "401 with the same message as TC-04",
+      "actual": "401: Invalid email or password",
+      "pass": true
+    },
+    {
+      "id": "TC-06",
+      "area": "Auth",
+      "title": "Refresh the access token using the refresh cookie",
+      "expected": "200 + new access token",
+      "actual": "200: Token refreshed successfully",
+      "pass": true
+    },
+    {
+      "id": "TC-07",
+      "area": "Auth",
+      "title": "Refresh without a cookie",
+      "expected": "401 Refresh token not found",
+      "actual": "401: Refresh token not found",
+      "pass": true
+    },
+    {
+      "id": "TC-08",
+      "area": "Auth",
+      "title": "Verify a reset code that is not 6 digits",
+      "expected": "400 Code must be 6 digits",
+      "actual": "400: Code must be 6 digits",
+      "pass": true
+    },
+    {
+      "id": "TC-09",
+      "area": "Auth",
+      "title": "Verify a wrong 6-digit reset code",
+      "expected": "400 Reset code is invalid or has expired",
+      "actual": "400: Reset code is invalid or has expired",
+      "pass": true
+    },
+    {
+      "id": "TC-10",
+      "area": "Access",
+      "title": "Open the profile without a token",
+      "expected": "401",
+      "actual": "401: You are not logged in! Please log in to get access.",
+      "pass": true
+    },
+    {
+      "id": "TC-11",
+      "area": "Access",
+      "title": "Use a forged / invalid token",
+      "expected": "401",
+      "actual": "401: Invalid token. Please log in again.",
+      "pass": true
+    },
+    {
+      "id": "TC-12",
+      "area": "Access",
+      "title": "Player opens the admin overview",
+      "expected": "403",
+      "actual": "403: You do not have permission to perform this action",
+      "pass": true
+    },
+    {
+      "id": "TC-13",
+      "area": "Access",
+      "title": "Owner tries to create a booking (players only)",
+      "expected": "403",
+      "actual": "403: You do not have permission to perform this action",
+      "pass": true
+    },
+    {
+      "id": "TC-14",
+      "area": "Stadiums",
+      "title": "Public list shows approved & active stadiums only",
+      "expected": "200; pending and rejected stadiums are not listed",
+      "actual": "200: 9 stadiums listed; 3 not-approved/paused stadiums in the database, 0 of them listed",
+      "pass": true
+    },
+    {
+      "id": "TC-15",
+      "area": "Stadiums",
+      "title": "Filter by sport + sort by price + paginate",
+      "expected": "200; only padel, highest price first, meta has page info",
+      "actual": "200: 1 result(s), all padel: true, sorted: true, meta: {\"page\":1,\"limit\":2,\"total\":1,\"totalPages\":1}",
+      "pass": true
+    },
+    {
+      "id": "TC-16",
+      "area": "Stadiums",
+      "title": "Ask for more than 100 results per page",
+      "expected": "200; page size capped at 100",
+      "actual": "200: meta.limit = 100",
+      "pass": true
+    },
+    {
+      "id": "TC-17",
+      "area": "Stadiums",
+      "title": "Open a stadium with a non-numeric id",
+      "expected": "400",
+      "actual": "400: Invalid venue ID",
+      "pass": true
+    },
+    {
+      "id": "TC-18",
+      "area": "Stadiums",
+      "title": "Open a not-approved stadium from the public page",
+      "expected": "404 (hidden until approved)",
+      "actual": "404: No venue found with that ID (\"dfdfdsf\", rejected)",
+      "pass": true
+    },
+    {
+      "id": "TC-19",
+      "area": "Stadiums",
+      "title": "Owner submits a new stadium with missing fields",
+      "expected": "400 + a message per field; nothing saved",
+      "actual": "400: At least one venue photo is required, Name is required, Description is required, Sport category is required, Pitch size is required, Surface is required, Hourly...",
+      "pass": true
+    },
+    {
+      "id": "TC-20",
+      "area": "Stadiums",
+      "title": "Owner opens another owner's stadium",
+      "expected": "404",
+      "actual": "404: Venue not found",
+      "pass": true
+    },
+    {
+      "id": "TC-21",
+      "area": "Bookings",
+      "title": "Get the time slots of a stadium for a date",
+      "expected": "200; each slot has start, end and available",
+      "actual": "200: 10 slots, e.g. 16:00-17:00 available=true",
+      "pass": true
+    },
+    {
+      "id": "TC-22",
+      "area": "Bookings",
+      "title": "Get slots for a date in the past",
+      "expected": "200; every slot is shown as not available",
+      "actual": "200: 10 slots, available: 0",
+      "pass": true
+    },
+    {
+      "id": "TC-23",
+      "area": "Bookings",
+      "title": "Submit a booking without a receipt",
+      "expected": "400",
+      "actual": "400: Receipt file is required",
+      "pass": true
+    },
+    {
+      "id": "TC-24",
+      "area": "Bookings",
+      "title": "Book a slot that is already booked (double booking)",
+      "expected": "409 This slot is already booked",
+      "actual": "409: This slot is already booked (Nasr City Arena, 2026-12-09 18:00)",
+      "pass": true
+    },
+    {
+      "id": "TC-25",
+      "area": "Bookings",
+      "title": "Booking a time outside opening hours",
+      "expected": "400 Invalid time",
+      "actual": "400: Invalid time. Venue is open 16:00 - 02:00",
+      "pass": true
+    },
+    {
+      "id": "TC-26",
+      "area": "Bookings",
+      "title": "Checkout shows the 20% deposit",
+      "expected": "200; deposit = 20% of total, rest paid at the venue",
+      "actual": "200: total 600, deposit 120, pay at venue 480",
+      "pass": true
+    },
+    {
+      "id": "TC-27",
+      "area": "Reviews",
+      "title": "Review a stadium the player never played at",
+      "expected": "403 You can only review a venue after playing there",
+      "actual": "403: You can only review a venue after playing there",
+      "pass": true
+    },
+    {
+      "id": "TC-28",
+      "area": "Reviews",
+      "title": "Send a rating of 6",
+      "expected": "400 rating must be 1-5",
+      "actual": "400: rating must be a whole number from 1 to 5",
+      "pass": true
+    },
+    {
+      "id": "TC-29",
+      "area": "Favorites",
+      "title": "Add a stadium that is already a favorite",
+      "expected": "409",
+      "actual": "409: Venue is already in your favorites",
+      "pass": true
+    },
+    {
+      "id": "TC-30",
+      "area": "Owner",
+      "title": "Owner dashboard overview",
+      "expected": "200 with stats",
+      "actual": "200: sections cards, earningsThisWeek, todayAtAGlance, latestBooking, nextGames",
+      "pass": true
+    },
+    {
+      "id": "TC-31",
+      "area": "Admin",
+      "title": "Admin overview",
+      "expected": "200 with stats",
+      "actual": "200: sections cards, bookingActivity, actionRequired, recentActivity",
+      "pass": true
+    },
+    {
+      "id": "TC-32",
+      "area": "Admin",
+      "title": "Admin tries to suspend an admin account",
+      "expected": "403 Admin accounts can't be suspended",
+      "actual": "403: Admin accounts can't be suspended",
+      "pass": true
+    },
+    {
+      "id": "TC-34",
+      "area": "Admin",
+      "title": "Reject a stadium without a reason",
+      "expected": "400",
+      "actual": "400: Rejection reason is required",
+      "pass": true
+    },
+    {
+      "id": "TC-35",
+      "area": "Security",
+      "title": "Upload a text file as a profile picture",
+      "expected": "400 (JPEG, PNG or WebP only)",
+      "actual": "400: Only JPEG, PNG, and WebP images are allowed",
+      "pass": true
+    },
+    {
+      "id": "TC-36",
+      "area": "Security",
+      "title": "Security headers are sent (helmet)",
+      "expected": "CSP, X-Content-Type-Options, X-Frame-Options present",
+      "actual": "present: content-security-policy, x-content-type-options, x-frame-options, strict-transport-security",
+      "pass": true
+    },
+    {
+      "id": "TC-37",
+      "area": "Security",
+      "title": "Request from a website that is not allowed (CORS)",
+      "expected": "No Access-Control-Allow-Origin for that origin",
+      "actual": "403: Access-Control-Allow-Origin = (not sent)",
+      "pass": true
+    },
+    {
+      "id": "TC-38",
+      "area": "Security",
+      "title": "Call a route that does not exist",
+      "expected": "404 JSON error",
+      "actual": "404: Route not found: /api/v1/does-not-exist",
+      "pass": true
+    }
+  ]
+}

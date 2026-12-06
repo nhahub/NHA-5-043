@@ -1,0 +1,14 @@
+{
+  "runAt": "2026-12-06T11:05:07.309Z",
+  "base": "http://localhost:5000/api/v1",
+  "results": [
+    {
+      "id": "TC-09a",
+      "area": "Auth",
+      "title": "Forgot password with an email that has no account",
+      "expected": "200 with the same generic message (no account enumeration, no email sent)",
+      "actual": "200: If an account exists for this email, a reset code has been sent to it",
+      "pass": true
+    }
+  ]
+}
