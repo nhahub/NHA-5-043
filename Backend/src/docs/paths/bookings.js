@@ -35,8 +35,6 @@ const slotErrors400 = {
   past: "This time has already passed",
 };
 
-// ---------- shared operations (also used by /owners and /admins) ----------
-
 const bookingDetails = (opTags, who, { withRole = true } = {}) => ({
   tags: opTags,
   summary: "Booking details",

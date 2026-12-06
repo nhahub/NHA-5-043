@@ -24,24 +24,19 @@ const {
 } = require("../controllers/booking.controller");
 
 const router = Router();
-// Done
-// public: guests can see free times before signing in
 router.get("/venues/:id/slots", getSlotsValidator, getVenueSlots);
 
-// Done
 router.get("/checkout", protect, checkoutValidator, getCheckout);
 
-// Done
 router.post(
   "/",
   protect,
   allowedTo("PLAYER"),
-  uploadReceipt.single("receipt"), // must come before the validator (it fills req.body)
+  uploadReceipt.single("receipt"),
   createBookingValidator,
   createBooking,
 );
 
-// Done
 router.get(
   "/my",
   protect,
@@ -50,7 +45,6 @@ router.get(
   getMyBookings,
 );
 
-// Done
 router.get(
   "/venue/:venueId",
   protect,
@@ -59,7 +53,6 @@ router.get(
   getVenueBookings,
 );
 
-// Done
 router.patch(
   "/:id/status",
   protect,
@@ -68,8 +61,6 @@ router.patch(
   updateBookingStatus,
 );
 
-// "Details" button (keep it after /my so "my" is not read as an id)
-// Done
 router.get("/:id", protect, bookingIdValidator, getBookingDetails);
 
 module.exports = router;

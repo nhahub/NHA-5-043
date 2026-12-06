@@ -2,8 +2,6 @@ const { body, param, query } = require("express-validator");
 
 const validate = require("../middlewares/validateErrors.middleware");
 
-// ---------- reusable rules ----------
-
 const dateRule = (field) =>
   field
     .notEmpty()
@@ -28,16 +26,12 @@ const venueIdRule = (field) =>
 
 const idParam = (name) =>
   param(name)
-    .isInt({ min: 1, max: 2147483647 }) // bigger ids crash the database query
+    .isInt({ min: 1, max: 2147483647 })
     .withMessage(`Invalid ${name}`)
     .toInt();
 
-// ---------- validators per endpoint ----------
-
-// GET /bookings/venues/:id/slots?date=
 exports.getSlotsValidator = [idParam("id"), dateRule(query("date")), validate];
 
-// GET /bookings/checkout?venueId=&date=&startTime=
 exports.checkoutValidator = [
   venueIdRule(query("venueId")),
   dateRule(query("date")),
@@ -45,7 +39,6 @@ exports.checkoutValidator = [
   validate,
 ];
 
-// POST /bookings (form-data) - must run AFTER the receipt upload middleware
 exports.createBookingValidator = [
   venueIdRule(body("venueId")),
   dateRule(body("date")),
@@ -59,7 +52,7 @@ exports.createBookingValidator = [
     .withMessage("Full name must be 2-100 characters"),
 
   body("phone")
-    .customSanitizer((value) => String(value ?? "").replace(/[\s-]/g, "")) // "0100 234 5678" -> "01002345678"
+    .customSanitizer((value) => String(value ?? "").replace(/[\s-]/g, ""))
     .notEmpty()
     .withMessage("Phone is required")
     .isMobilePhone("ar-EG")
@@ -87,7 +80,6 @@ exports.createBookingValidator = [
   validate,
 ];
 
-// GET /bookings/my?status=&limit=
 exports.myBookingsValidator = [
   query("status")
     .optional()
@@ -102,10 +94,8 @@ exports.myBookingsValidator = [
   validate,
 ];
 
-// GET /bookings/:id
 exports.bookingIdValidator = [idParam("id"), validate];
 
-// GET /bookings/venue/:venueId?status=
 exports.venueBookingsValidator = [
   idParam("venueId"),
   query("status")
@@ -115,7 +105,6 @@ exports.venueBookingsValidator = [
   validate,
 ];
 
-// PATCH /bookings/:id/status
 exports.updateStatusValidator = [
   idParam("id"),
   body("status")

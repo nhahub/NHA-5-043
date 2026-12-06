@@ -138,13 +138,11 @@ exports.getCheckout = async (req, res) => {
   return sendSuccess(
     res,
     {
-      // "Player details" form (pre-filled from the logged in user)
       player: {
         fullName: req.user.name,
         phone: req.user.phone,
         email: req.user.email,
       },
-      // "Booking summary" card
       summary: {
         venue: venueSummary(venue),
         date,
@@ -157,7 +155,6 @@ exports.getCheckout = async (req, res) => {
         payAtVenue: prices.payAtVenue,
         totalToPay: prices.deposit,
       },
-      // "Transfer with InstaPay" box
       payment: {
         method: "instapay",
         amountToTransfer: prices.deposit,
@@ -169,31 +166,20 @@ exports.getCheckout = async (req, res) => {
   );
 };
 
-// ---------------------------------------------------------------
-// POST /bookings   (form-data)
-// "Confirm booking" button
-// fields: venueId, date, startTime, fullName, phone, email, notes
-// file:   receipt (JPG, PNG or PDF, max 10 MB)
-// ---------------------------------------------------------------
 exports.createBooking = async (req, res) => {
-  // already validated and cleaned by createBookingValidator
   const { venueId, date, startTime, fullName, phone, email, notes } = req.body;
 
-  // 1) check the venue and the slot
   const { venue, slot, existing } = await checkSlot(venueId, date, startTime);
   const prices = getPrices(venue);
 
-  // 2) upload the receipt
   const receipt = await uploadToCloudinary(req.file.buffer, "receipts");
 
   try {
-    // a rejected booking still holds this slot in the table, remove it
     if (existing) {
       await Booking.whereUnique({ id: existing.id }).delete();
       deleteFromCloudinary(existing.receiptPublicId).catch(console.error);
     }
 
-    // 3) save the booking
     const booking = await Booking.create({
       playerId: req.user.id,
       venueId: venue.id,
@@ -220,10 +206,8 @@ exports.createBooking = async (req, res) => {
       201,
     );
   } catch (error) {
-    // the booking was not saved, so delete the uploaded receipt
     deleteFromCloudinary(receipt.public_id).catch(console.error);
 
-    // two players booked the same slot at the same moment
     if (isUniqueViolation(error)) {
       throw new AppError("This slot was just booked, please pick another", 409);
     }
@@ -231,28 +215,17 @@ exports.createBooking = async (req, res) => {
   }
 };
 
-// ---------------------------------------------------------------
-// GET /bookings/my?status=upcoming&sort=-date&page=1&limit=7
-// "Booking History" page: top cards, tab counts and the table
-// status: all | upcoming | pending | completed | cancelled | rejected
-// filters: ?date[gte]=2026-12-01&date[lte]=2026-12-31  ?venue.sportCategory=football
-//          ?venue.city=cairo  ?totalPrice[lte]=800  ?search=arena (stadium name)
-// sort:    date, totalPrice, paid   (default -date = newest first)
-// fields:  ?fields=id,date,status
-// ---------------------------------------------------------------
 exports.getMyBookings = async (req, res) => {
   const bookings = await Booking.where({ playerId: req.user.id })
     .include("venue", (venue) => venue.include("photos"))
     .all();
 
-  // newest first
   const rows = bookings
     .map(historyRow)
     .sort((a, b) =>
       `${b.date} ${b.startTime}`.localeCompare(`${a.date} ${a.startTime}`),
     );
 
-  // numbers in the tabs: All (7) Upcoming (2) ...
   const counts = {
     all: rows.length,
     upcoming: rows.filter((r) => r.status === "upcoming").length,
@@ -262,15 +235,13 @@ exports.getMyBookings = async (req, res) => {
     rejected: rows.filter((r) => r.status === "rejected").length,
   };
 
-  // top cards
   const upcoming = rows
     .filter((r) => r.status === "upcoming")
     .sort((a, b) =>
       `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`),
     );
-  const thisMonth = new Date().toLocaleDateString("en-CA").slice(0, 7); // "2026-12"
+  const thisMonth = new Date().toLocaleDateString("en-CA").slice(0, 7);
 
-  // "Favorite stadiums" card (same rule as the Favorites page: only bookable venues)
   const favorites = await Favorite.where({ userId: req.user.id })
     .include("venue")
     .all();
@@ -288,7 +259,6 @@ exports.getMyBookings = async (req, res) => {
     ).length,
   };
 
-  // the table: tab + filters, sort, page and fields from the url
   const { items, meta } = new ApiFeatures(rows, req.query)
     .filter({
       status: "exact",
@@ -319,10 +289,6 @@ exports.getMyBookings = async (req, res) => {
   );
 };
 
-// ---------------------------------------------------------------
-// GET /bookings/:id
-// "Details" button. The player who booked, the venue owner or an admin.
-// ---------------------------------------------------------------
 exports.getBookingDetails = async (req, res) => {
   const booking = await Booking.whereUnique({ id: Number(req.params.id) })
     .include("venue", (venue) => venue.include("photos"))
@@ -352,12 +318,6 @@ exports.getBookingDetails = async (req, res) => {
   );
 };
 
-// ---------------------------------------------------------------
-// GET /bookings/venue/:venueId?status=pending&date[gte]=2026-12-01&sort=-date&page=1
-// Owner (or admin) sees the bookings of one venue
-// filters: status, date, totalPrice, ?search= (name, phone or email on the booking)
-// sort:    date, createdAt, totalPrice   (default -date)
-// ---------------------------------------------------------------
 exports.getVenueBookings = async (req, res) => {
   const venue = await Venue.whereUnique({
     id: Number(req.params.venueId),
@@ -391,13 +351,7 @@ exports.getVenueBookings = async (req, res) => {
   return sendSuccess(res, { bookings: items }, "bookings fetched", 200, meta);
 };
 
-// ---------------------------------------------------------------
-// PATCH /bookings/:id/status
-// body: { "status": "confirmed" }
-//   or  { "status": "rejected", "rejectionReason": "..." }
-// ---------------------------------------------------------------
 exports.updateBookingStatus = async (req, res) => {
-  // already validated by updateStatusValidator
   const { status, rejectionReason } = req.body;
 
   const booking = await Booking.whereUnique({
