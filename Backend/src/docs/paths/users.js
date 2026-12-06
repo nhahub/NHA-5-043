@@ -2,7 +2,7 @@ const { ok, fail, noContent, authErrors, bearer, jsonBody, multipartBody } = req
 const ex = require("../examples");
 
 const tags = ["Users"];
-const auth = authErrors({ withRole: false }); // any logged in role
+const auth = authErrors({ withRole: false });
 
 module.exports = {
   "/users/profile": {

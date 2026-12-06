@@ -17,20 +17,13 @@ const User = db.orm.public.User;
 const Venue = db.orm.public.Venue;
 const Booking = db.orm.public.Booking;
 
-// The user fields we send to the dashboard (never the password!)
 const USER_FIELDS = ["id", "name", "email", "phone", "role", "isActive", "createdAt"];
 
-// =================================================================
-// Small helpers
-// =================================================================
-
-// User 86 with role OWNER -> "O-0086",  player 12 -> "U-0012"
 function accountCode(user) {
   const letter = user.role === "OWNER" ? "O" : "U";
   return `${letter}-${String(user.id).padStart(4, "0")}`;
 }
 
-// One row in the "Account directory"
 function userRow(user) {
   return {
     id: user.id,
@@ -44,15 +37,10 @@ function userRow(user) {
   };
 }
 
-// =================================================================
-// 1) OVERVIEW PAGE
-// GET /admins/overview
-// =================================================================
 exports.getOverview = async (req, res) => {
   const thisMonth = monthOf(today());
   const lastMonth = previousMonth(thisMonth);
 
-  // load what we need (only the fields we use)
   const users = await User.select("id", "name", "role", "isActive", "createdAt").all();
   const venues = await Venue.select("id", "name", "status", "createdAt")
     .include("owner", (owner) => owner.select("id", "name"))
@@ -64,25 +52,20 @@ exports.getOverview = async (req, res) => {
     .include("player", (player) => player.select("id", "name"))
     .all();
 
-  // ---- card 1: active players ----
   const players = users.filter((u) => u.role === "PLAYER" && u.isActive);
   const newPlayers = players.filter((u) => monthOf(toDay(u.createdAt)) === thisMonth);
 
-  // ---- card 2: owners ----
   const owners = users.filter((u) => u.role === "OWNER" && u.isActive);
   const newOwners = owners.filter((u) => monthOf(toDay(u.createdAt)) === thisMonth);
 
-  // ---- card 3: stadiums ----
   const approvedVenues = venues.filter((v) => v.status === "approved");
   const pendingVenues = venues.filter((v) => v.status === "pending");
 
-  // ---- card 4: bookings this month vs last month ----
   const thisMonthBookings = bookings.filter((b) => monthOf(toDay(b.date)) === thisMonth);
   const lastMonthBookings = bookings.filter((b) => monthOf(toDay(b.date)) === lastMonth);
 
-  // ---- booking activity: money of confirmed bookings this month, per day ----
   let grossValue = 0;
-  const daily = {}; // { "2026-12-01": 1200, "2026-12-05": 600 }
+  const daily = {};
   for (const booking of thisMonthBookings) {
     if (booking.status === "confirmed") {
       const day = toDay(booking.date);
@@ -91,7 +74,6 @@ exports.getOverview = async (req, res) => {
     }
   }
 
-  // ---- recent activity: newest stadiums, bookings and owners, mixed ----
   const activity = [];
   for (const venue of venues) {
     activity.push({
@@ -126,7 +108,6 @@ exports.getOverview = async (req, res) => {
       createdAt: owner.createdAt,
     });
   }
-  // newest first ("2026-12-03 13:42" > "2026-12-01 09:00"), keep 8
   activity.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   const recentActivity = activity.slice(0, 8);
 
@@ -168,27 +149,16 @@ exports.getOverview = async (req, res) => {
   );
 };
 
-// =================================================================
-// 2) USERS & OWNERS PAGE
-// GET /admins/users?tab=all&search=omar&from=2026-10-01&to=2026-10-31&page=1&limit=10
-//   tab:       all | players | owners | suspended
-//   search:    name, email, id or account code (O-0086)
-//   from / to: the day the account was created
-//   sort:      name, email, joinedAt   (default -joinedAt = newest first)
-//   fields:    ?fields=name,email,status
-// =================================================================
 exports.listUsers = async (req, res) => {
   const tab = req.query.tab || "all";
   const search = String(req.query.search || "").trim().toLowerCase();
   const { from, to } = req.query;
 
-  // 1) load players and owners (admins are not shown here)
   let users = await User.where((u) => u.role.in(["PLAYER", "OWNER"]))
     .select(...USER_FIELDS)
     .orderBy((u) => u.createdAt.desc())
     .all();
 
-  // 2) filter by search and dates
   if (search) {
     users = users.filter(
       (user) =>
@@ -201,7 +171,6 @@ exports.listUsers = async (req, res) => {
   if (from) users = users.filter((user) => toDay(user.createdAt) >= from);
   if (to) users = users.filter((user) => toDay(user.createdAt) <= to);
 
-  // 3) the numbers in the tabs
   const counts = {
     all: users.length,
     players: users.filter((user) => user.role === "PLAYER").length,
@@ -209,7 +178,6 @@ exports.listUsers = async (req, res) => {
     suspended: users.filter((user) => !user.isActive).length,
   };
 
-  // 4) keep only the chosen tab, then take one page
   if (tab === "players") users = users.filter((user) => user.role === "PLAYER");
   if (tab === "owners") users = users.filter((user) => user.role === "OWNER");
   if (tab === "suspended") users = users.filter((user) => !user.isActive);
@@ -229,7 +197,6 @@ exports.listUsers = async (req, res) => {
   );
 };
 
-// PATCH /admins/users/:id/suspend
 exports.suspendUser = async (req, res) => {
   const id = Number(req.params.id);
 
@@ -242,8 +209,6 @@ exports.suspendUser = async (req, res) => {
     .select(...USER_FIELDS)
     .update({ isActive: false });
 
-  // an owner's stadiums must stop taking bookings while the owner is suspended
-  // (after the restore, the owner turns them on again with PATCH /venues/:id/resume)
   if (user.role === "OWNER") {
     await Venue.where({ ownerId: id }).select("id").updateAll({ isActive: false });
   }
@@ -251,7 +216,6 @@ exports.suspendUser = async (req, res) => {
   return sendSuccess(res, { user: userRow(updated) }, "account suspended");
 };
 
-// PATCH /admins/users/:id/restore
 exports.restoreUser = async (req, res) => {
   const id = Number(req.params.id);
 
@@ -266,19 +230,9 @@ exports.restoreUser = async (req, res) => {
   return sendSuccess(res, { user: userRow(updated) }, "account restored");
 };
 
-// =================================================================
-// 3) STADIUM APPROVALS PAGE
-// GET /admins/venues?status=pending&search=greenfield&page=1&limit=10
-//   status: pending | approved | rejected
-//   search: stadium name or owner name
-//   filters: ?sportCategory=football  ?city=cairo  ?hourlyPrice[gte]=300
-//   sort:    name, hourlyPrice, createdAt   (default -createdAt)
-// (Approve / Reject use approveVenue and rejectVenue from venue.controller)
-// =================================================================
 exports.listVenues = async (req, res) => {
   const search = String(req.query.search || "").trim().toLowerCase();
 
-  // 1) load all stadiums with their owner, newest first
   let venues = await Venue.select(
     "id", "name", "sportCategory", "hourlyPrice", "city", "neighborhood",
     "status", "isActive", "rejectionReason", "createdAt",
@@ -287,7 +241,6 @@ exports.listVenues = async (req, res) => {
     .orderBy((v) => v.createdAt.desc())
     .all();
 
-  // 2) filter by search (stadium name or owner name)
   if (search) {
     venues = venues.filter(
       (venue) =>
@@ -296,14 +249,12 @@ exports.listVenues = async (req, res) => {
     );
   }
 
-  // 3) the numbers in the tabs: Pending (8) Approved (48) Rejected (4)
   const counts = {
     pending: venues.filter((venue) => venue.status === "pending").length,
     approved: venues.filter((venue) => venue.status === "approved").length,
     rejected: venues.filter((venue) => venue.status === "rejected").length,
   };
 
-  // 4) keep only the chosen tab (pending by default), sort, then take one page
   const { items, meta } = new ApiFeatures(venues, { status: "pending", ...req.query })
     .filter({ status: "exact", sportCategory: "exact", city: "text", hourlyPrice: "number" })
     .sort(["name", "hourlyPrice", "createdAt"], "-createdAt")
@@ -314,8 +265,6 @@ exports.listVenues = async (req, res) => {
   return sendSuccess(res, { counts, venues: items }, "venues fetched", 200, meta);
 };
 
-// GET /admins/venues/:id
-// The "Review" card: all details, photos, owner and rating
 exports.getVenueForReview = async (req, res) => {
   const venue = await Venue.whereUnique({ id: Number(req.params.id) })
     .include("photos", (photo) => photo.select("id", "imageUrl"))
@@ -331,7 +280,7 @@ exports.getVenueForReview = async (req, res) => {
     {
       venue: {
         ...details,
-        ...getRating(venue), // rating + reviewsCount
+        ...getRating(venue),
         owner: userRow(owner),
       },
     },
@@ -339,24 +288,12 @@ exports.getVenueForReview = async (req, res) => {
   );
 };
 
-// =================================================================
-// 4) BOOKINGS PAGE
-// GET /admins/bookings?status=all&search=omar&from=2026-12-01&to=2026-12-31&page=1&limit=10
-//   status:    all | pending | upcoming | completed | cancelled | rejected
-//              ("upcoming" is the "Confirmed" tab: confirmed and not played yet)
-//   search:    booking id, player name, stadium name or owner name
-//   from / to: the game date (default: this month)
-//   filters:   ?totalPrice[gte]=500  ?venue.city=cairo
-//   sort:      date, totalPrice, id   (default -date = newest game first)
-// ("Inspect" uses getBookingDetails from booking.controller)
-// =================================================================
 exports.listBookings = async (req, res) => {
   const search = String(req.query.search || "").trim().toLowerCase();
   const thisMonth = monthOf(today());
   const from = req.query.from || `${thisMonth}-01`;
   const to = req.query.to || lastDayOf(thisMonth);
 
-  // 1) load the bookings between from and to
   const bookings = await Booking.where((b) => b.date.gte(from))
     .where((b) => b.date.lte(to))
     .include("venue", (venue) =>
@@ -367,13 +304,12 @@ exports.listBookings = async (req, res) => {
     .include("player", (player) => player.select("id", "name", "email"))
     .all();
 
-  // make each booking a simple table row
   let rows = bookings.map((booking) => ({
     id: booking.id,
     date: toDay(booking.date),
     startTime: booking.startTime,
     endTime: booking.endTime,
-    status: getPageStatus(booking), // pending / upcoming / completed / ...
+    status: getPageStatus(booking),
     totalPrice: booking.totalPrice,
     depositPaid: booking.depositPaid,
     player: booking.player,
@@ -381,7 +317,6 @@ exports.listBookings = async (req, res) => {
     owner: booking.venue.owner,
   }));
 
-  // 2) filter by search
   if (search) {
     rows = rows.filter(
       (row) =>
@@ -392,13 +327,11 @@ exports.listBookings = async (req, res) => {
     );
   }
 
-  // 3) the numbers in the tabs
   const counts = { all: rows.length, pending: 0, upcoming: 0, completed: 0, cancelled: 0, rejected: 0 };
   for (const row of rows) {
     counts[row.status] += 1;
   }
 
-  // 4) keep only the chosen tab, sort, then take one page
   const { items, meta } = new ApiFeatures(rows, req.query)
     .filter({ status: "exact", totalPrice: "number", "venue.city": "text" })
     .sort({ date: (r) => `${r.date} ${r.startTime}`, totalPrice: (r) => r.totalPrice, id: (r) => r.id }, "-date")

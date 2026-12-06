@@ -21,7 +21,6 @@ const auth = authErrors();
 const venueId = pathId("id", "Venue id");
 const venueNotFound = fail("Not found / not your stadium", "Venue not found");
 
-// the owner routes check ids with owner.validator ("Invalid venue id")
 const withOwnerIdMessage = (op) => ({
   ...op,
   responses: { ...op.responses, 400: fail("Bad id", "Invalid venue id") },

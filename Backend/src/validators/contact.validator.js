@@ -4,7 +4,6 @@ const validate = require("../middlewares/validateErrors.middleware");
 
 const STATUSES = ["new", "read", "resolved"];
 
-// POST /contact
 exports.sendMessageValidator = [
   body("name")
     .trim()
@@ -40,7 +39,6 @@ exports.sendMessageValidator = [
   validate,
 ];
 
-// GET /admins/messages
 exports.listMessagesValidator = [
   query("status")
     .optional()
@@ -56,7 +54,6 @@ const messageId = param("id")
   .isInt({ min: 1, max: 2147483647 })
   .withMessage("Invalid message id");
 
-// PATCH /admins/messages/:id
 exports.updateMessageValidator = [
   messageId,
   body("status")
@@ -68,5 +65,4 @@ exports.updateMessageValidator = [
   validate,
 ];
 
-// DELETE /admins/messages/:id
 exports.messageIdValidator = [messageId, validate];

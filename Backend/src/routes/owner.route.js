@@ -36,7 +36,6 @@ const {
   addPhotos,
   deletePhoto,
 } = require("../controllers/owner.controller");
-// reused from the other controllers
 const {
   createVenue,
   pauseVenue,
@@ -50,32 +49,25 @@ const {
 
 const router = Router();
 
-// every owner route needs a logged in owner
 router.use(protect, allowedTo("OWNER"));
 
-// Overview page
 router.get("/overview", getOverview);
 
-// Bookings page
 router.get("/bookings", listBookingsValidator, listBookings);
 router.get("/bookings/:id", bookingIdValidator, getBookingDetails);
-router.patch("/bookings/:id/status", updateStatusValidator, updateBookingStatus); // accept / reject
+router.patch("/bookings/:id/status", updateStatusValidator, updateBookingStatus);
 
-// Availability page
 router.get("/availability", availabilityValidator, getAvailability);
 router.post("/venues/:id/blocks", createBlockValidator, createBlock);
 router.delete("/blocks/:id", blockIdValidator, deleteBlock);
 
-// Earnings page
 router.get("/earnings", earningsValidator, getEarnings);
 
-// Stadium listings page
 router.get("/venues", listVenuesValidator, listVenues);
 router.patch("/venues/:id/pause", venueIdValidator, pauseVenue);
 router.patch("/venues/:id/resume", venueIdValidator, resumeVenue);
 router.delete("/venues/:id", venueIdValidator, deleteVenue);
 
-// Add / edit stadium page
 router.post("/venues", upload.venuePhotos(), createVenueValidator, createVenue);
 router.get("/venues/:id", venueIdValidator, getVenue);
 router.patch("/venues/:id", updateVenueValidator, updateVenue);

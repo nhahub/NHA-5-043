@@ -1,9 +1,3 @@
-// Small builders so every endpoint documents its responses the same way.
-//
-//   ok("Venue fetched", "venue fetched", { venue })          -> 200 with an example body
-//   fail("Validation error", "Invalid venue ID")             -> one error example
-//   fail("Not found", { venue: "Venue not found", ... })     -> several named examples
-
 const SUCCESS_SCHEMA = { $ref: "#/components/schemas/SuccessResponse" };
 const ERROR_SCHEMA = { $ref: "#/components/schemas/ErrorResponse" };
 
@@ -14,7 +8,6 @@ const MSG = {
 
 const META = { page: 1, limit: 10, total: 1, totalPages: 1 };
 
-// A success response: { success: true, message, data, meta? }
 const ok = (description, message, data = null, meta) => ({
   description,
   content: {
@@ -27,8 +20,6 @@ const ok = (description, message, data = null, meta) => ({
 
 const errorBody = (message) => ({ success: false, error: { message } });
 
-// An error response: { success: false, error: { message } }
-// messages: one string, or { exampleName: "message", ... }
 const fail = (description, messages) => {
   if (typeof messages === "string") {
     return {
@@ -53,8 +44,6 @@ const noContent = (description) => ({ description });
 
 const ref = (name) => ({ $ref: `#/components/responses/${name}` });
 
-// 401 + 403 for routes behind `protect` (and `allowedTo` when withRole is true)
-// extra403: more 403 messages the controller itself can send
 const authErrors = ({ withRole = true, extra403 = {} } = {}) => ({
   401: ref("Unauthorized"),
   403: fail("Forbidden", {
@@ -65,8 +54,6 @@ const authErrors = ({ withRole = true, extra403 = {} } = {}) => ({
 });
 
 const bearer = [{ bearerAuth: [] }];
-
-// ---------- parameters ----------
 
 const pathId = (name, description) => ({
   name,
@@ -86,7 +73,6 @@ const q = (name, description, schema = { type: "string" }, extra = {}) => ({
   ...extra,
 });
 
-// ?page=  ?limit=  ?fields=   (see ApiFeatures)
 const pageParams = [
   { $ref: "#/components/parameters/page" },
   { $ref: "#/components/parameters/limit" },
@@ -101,14 +87,11 @@ const sortParam = (fields, defaultSort) =>
     { example: defaultSort },
   );
 
-// ApiFeatures errors (sort / fields / number & date filters)
 const listQueryErrors = (sortFields) => ({
   badSort: `You can only sort by: ${sortFields.join(", ")}`,
   badField: "Unknown field(s): foo. You can use: id, name, ...",
   badNumber: "hourlyPrice must be a number",
 });
-
-// ---------- request bodies ----------
 
 const jsonBody = (schema, example, required = true) => ({
   required,

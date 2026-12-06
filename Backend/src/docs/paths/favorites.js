@@ -52,7 +52,7 @@ module.exports = {
   "/favorites/{venueId}": {
     post: {
       tags,
-      summary: "Add to favorites (heart button)",
+      summary: "Add to favorites, heart button (player)",
       security: bearer,
       parameters: [venueId],
       responses: {
@@ -65,7 +65,7 @@ module.exports = {
     },
     delete: {
       tags,
-      summary: "Remove from favorites",
+      summary: "Remove from favorites (player)",
       security: bearer,
       parameters: [venueId],
       responses: {

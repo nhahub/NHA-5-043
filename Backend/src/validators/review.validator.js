@@ -3,13 +3,11 @@ const { body, param } = require("express-validator");
 const validate = require("../middlewares/validateErrors.middleware");
 
 const venueIdParam = param("venueId")
-  .isInt({ min: 1, max: 2147483647 }) // bigger ids crash the database query
+  .isInt({ min: 1, max: 2147483647 })
   .withMessage("Invalid venueId");
 
-// GET /reviews/venue/:venueId  and  DELETE /reviews/venue/:venueId
 exports.venueIdValidator = [venueIdParam, validate];
 
-// POST /reviews/venue/:venueId
 exports.addReviewValidator = [
   venueIdParam,
   body("rating")

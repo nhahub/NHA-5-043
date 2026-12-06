@@ -15,10 +15,8 @@ const {
 
 const router = Router();
 
-// anyone can read the reviews of a venue
 router.get("/venue/:venueId", venueIdValidator, getVenueReviews);
 
-// only a logged in player can write or delete their review
 router.post(
   "/venue/:venueId",
   protect,

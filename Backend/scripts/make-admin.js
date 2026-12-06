@@ -1,5 +1,3 @@
-// Sign up cannot create admins, so an existing account is promoted from the server:
-//   npm run make-admin --prefix Backend -- someone@example.com
 const db = require("../src/prismaClient");
 
 const User = db.orm.public.User;

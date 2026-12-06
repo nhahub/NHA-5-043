@@ -1,13 +1,9 @@
 const AppError = require("../utils/appError");
 
-// A small in-memory limiter (one server process): at most `max` requests
-// per `windowMinutes` for each signed in user, or for each IP for guests.
-//   router.post("/", rateLimit({ max: 5, windowMinutes: 15 }), handler)
 module.exports = function rateLimit({ max, windowMinutes, message }) {
   const windowMs = windowMinutes * 60 * 1000;
-  const hits = new Map(); // key -> { count, resetAt }
+  const hits = new Map();
 
-  // forget old entries so the map doesn't grow forever
   setInterval(() => {
     const now = Date.now();
     for (const [key, entry] of hits) if (entry.resetAt <= now) hits.delete(key);

@@ -3,7 +3,6 @@ const errorHandler = (err, req, res, next) => {
     return next(err);
   }
 
-  // multer errors (file too big, too many files, wrong field name) are client errors, not 500
   if (err.name === "MulterError") {
     err.statusCode = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
   }

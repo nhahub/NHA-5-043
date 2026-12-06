@@ -21,7 +21,6 @@ exports.protect = async (req, res, next) => {
     );
   }
 
-  // an expired or broken token is a 401 (so the app calls /auth/refresh), not a server crash
   let decoded;
   try {
     decoded = jwt.verify(token, process.env.JWT_ACCESS_SECRET);
@@ -41,7 +40,6 @@ exports.protect = async (req, res, next) => {
     );
   }
 
-  // suspended by an admin from the dashboard
   if (!currentUser.isActive) {
     return next(
       new AppError("Your account has been suspended. Please contact support.", 403),
@@ -79,19 +77,3 @@ exports.allowedTo =
     }
     next();
   };
-
-// For public routes that also accept signed in users (e.g. the contact form):
-// sets req.user when a valid token is sent, otherwise carries on as a guest.
-exports.optionalAuth = async (req, res, next) => {
-  const header = req.headers.authorization || "";
-  if (!header.startsWith("Bearer ")) return next();
-
-  try {
-    const decoded = jwt.verify(header.split(" ")[1], process.env.JWT_ACCESS_SECRET);
-    const user = await User.first({ id: decoded.userId });
-    if (user && user.isActive) req.user = user;
-  } catch {
-    // a bad or expired token on a public route is the same as no token
-  }
-  next();
-};

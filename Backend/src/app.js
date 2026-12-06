@@ -24,8 +24,6 @@ const contactRoutes = require("./routes/contact.route");
 
 const app = express();
 
-// API docs (Swagger UI). Mounted before helmet() because its default
-// Content-Security-Policy blocks the Swagger UI page on plain http hosts.
 app.get("/api/v1/docs.json", (req, res) => res.json(swaggerSpec));
 app.use(
   "/api/v1/docs",
@@ -36,10 +34,6 @@ app.use(
   }),
 );
 
-// The React app shows photos and receipts from Cloudinary, and previews
-// the files a user picks before uploading them (blob: URLs).
-// Unsplash / picsum: the photos and receipts of the seed data (npm run seed).
-// Google Maps: the map on the stadium page.
 app.use(
   helmet({
     contentSecurityPolicy: {
@@ -64,11 +58,11 @@ app.set("trust proxy", 3);
 const allowedOrigins = [
   "https://el3abha.apidog.io",
   "http://localhost:3000",
-  "http://localhost:5173", // Vite dev server (the React app)
+  "http://localhost:5173",
   "http://localhost:5000",
   "https://el3abha.onrender.com",
   "http://el3abha.onrender.com",
-  process.env.CLIENT_URL, // the deployed React app, if it is on another domain
+  process.env.CLIENT_URL,
 ].filter(Boolean);
 
 const corsOptions = {
@@ -96,8 +90,6 @@ app.use("/api/v1/favorites", favoriteRoutes);
 app.use("/api/v1/reviews", reviewRoutes);
 app.use("/api/v1/contact", contactRoutes);
 
-// Production: serve the built React app (Frontend/dist) from the same server.
-// Any page that is not an API route gets index.html, so React Router handles it.
 const clientDist = path.join(__dirname, "..", "..", "Frontend", "dist");
 if (fs.existsSync(clientDist)) {
   app.use(express.static(clientDist));

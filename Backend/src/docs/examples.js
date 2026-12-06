@@ -1,5 +1,3 @@
-// Example objects used in the docs. They match what the controllers return.
-
 const TOKEN =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEyLCJpYXQiOjE3OTY0MDAwMDB9.signature";
 
@@ -15,7 +13,6 @@ const user = {
 
 const owner = { ...user, id: 86, name: "Ahmed Hassan", email: "ahmed@example.com", role: "OWNER" };
 
-// A full Venue row
 const venue = {
   id: 3,
   ownerId: 86,
@@ -48,7 +45,6 @@ const photo = {
   imageUrl: "https://res.cloudinary.com/demo/image/upload/f_auto,q_auto/venues/abc123",
 };
 
-// One card in GET /venues, /venues/my, /venues/admin/all
 const venueListItem = {
   ...venue,
   imageUrl: photo.imageUrl,
@@ -56,7 +52,6 @@ const venueListItem = {
   reviewsCount: 124,
 };
 
-// "Booking summary" venue card
 const venueSummary = {
   id: 3,
   name: "Greenfield Arena",
@@ -66,7 +61,6 @@ const venueSummary = {
   imageUrl: photo.imageUrl,
 };
 
-// A Booking row (receiptPublicId is never sent)
 const booking = {
   id: 41,
   playerId: 12,
@@ -87,7 +81,6 @@ const booking = {
   createdAt: "2026-12-04T10:15:00.000Z",
 };
 
-// One row of "Booking History"
 const historyRow = {
   id: 41,
   venue: venueSummary,
@@ -99,7 +92,6 @@ const historyRow = {
   status: "pending",
 };
 
-// One row of the owner bookings table
 const ownerBookingRow = {
   id: 41,
   date: "2026-12-12",
@@ -117,7 +109,6 @@ const ownerBookingRow = {
   createdAt: "2026-12-04T10:15:00.000Z",
 };
 
-// One row of the admin "Account directory"
 const userRow = {
   id: 86,
   accountCode: "O-0086",

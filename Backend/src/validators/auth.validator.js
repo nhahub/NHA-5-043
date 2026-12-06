@@ -61,7 +61,6 @@ exports.verifyResetCodeValidator = [
   validate,
 ];
 
-// PATCH /users/profile/changePassword -> the new password follows the signup rules
 exports.changePasswordValidator = [
   body("currentPassword").notEmpty().withMessage("Current password is required"),
   body("newPassword")

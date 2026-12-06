@@ -8,7 +8,6 @@ const ContactMessage = db.orm.public.ContactMessage;
 
 const STATUSES = ["new", "read", "resolved"];
 
-// One row of the admin "Messages" table
 function messageRow(msg) {
   return {
     id: msg.id,
@@ -29,22 +28,16 @@ async function findMessage(id) {
   return msg;
 }
 
-// ---------------------------------------------------------------
-// POST /contact   body: { name, phone, email?, message }
-// "Send message" on the Contact us page. Guests and signed in users.
-// ---------------------------------------------------------------
 exports.sendMessage = async (req, res) => {
-  const { name, phone, email, message } = req.body; // validated + trimmed
+  const { name, phone, email, message } = req.body;
 
   const msg = await ContactMessage.create({
-    userId: req.user ? req.user.id : null,
     name,
     phone,
-    email: email || (req.user ? req.user.email : null),
+    email: email || null,
     message,
   });
 
-  // email the support inbox in the background; the player doesn't wait for it
   sendContactNotification(msg).catch((error) =>
     console.error("Contact notification email failed:", error.message),
   );
@@ -57,11 +50,6 @@ exports.sendMessage = async (req, res) => {
   );
 };
 
-// ---------------------------------------------------------------
-// GET /admins/messages?status=new&search=ahmed&page=1&limit=20
-// Admin inbox: tab counts + one page of messages (newest first)
-// search: name, phone, email or the message text
-// ---------------------------------------------------------------
 exports.listMessages = async (req, res) => {
   const status = req.query.status || "all";
 
@@ -84,9 +72,6 @@ exports.listMessages = async (req, res) => {
   return sendSuccess(res, { counts, messages: items }, "messages fetched", 200, meta);
 };
 
-// ---------------------------------------------------------------
-// PATCH /admins/messages/:id   body: { "status": "resolved" }
-// ---------------------------------------------------------------
 exports.updateMessageStatus = async (req, res) => {
   const msg = await findMessage(req.params.id);
 
@@ -97,9 +82,6 @@ exports.updateMessageStatus = async (req, res) => {
   return sendSuccess(res, { message: { id: updated.id, status: updated.status } }, `message marked ${updated.status}`);
 };
 
-// ---------------------------------------------------------------
-// DELETE /admins/messages/:id
-// ---------------------------------------------------------------
 exports.deleteMessage = async (req, res) => {
   const msg = await findMessage(req.params.id);
   await ContactMessage.whereUnique({ id: msg.id }).delete();

@@ -2,13 +2,11 @@ const { body, param, query } = require("express-validator");
 
 const validate = require("../middlewares/validateErrors.middleware");
 
-// ---------- reusable rules ----------
-
 const TIME_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 const id = (field, label) =>
   param(field)
-    .isInt({ min: 1, max: 2147483647 }) // bigger ids crash the database query
+    .isInt({ min: 1, max: 2147483647 })
     .withMessage(`Invalid ${label}`);
 
 const optionalDate = (field) =>
@@ -38,9 +36,6 @@ const time = (field) =>
     .matches(TIME_REGEX)
     .withMessage(`${field} must be HH:mm, e.g. 18:00`);
 
-// ---------- validators per endpoint ----------
-
-// GET /owners/bookings
 exports.listBookingsValidator = [
   query("status")
     .optional()
@@ -54,7 +49,6 @@ exports.listBookingsValidator = [
   validate,
 ];
 
-// GET /owners/availability?venueId=&from=
 exports.availabilityValidator = [
   query("venueId")
     .notEmpty()
@@ -66,7 +60,6 @@ exports.availabilityValidator = [
   validate,
 ];
 
-// POST /owners/venues/:id/blocks
 exports.createBlockValidator = [
   id("id", "venue id"),
   body("date")
@@ -93,10 +86,8 @@ exports.createBlockValidator = [
   validate,
 ];
 
-// DELETE /owners/blocks/:id
 exports.blockIdValidator = [id("id", "block id"), validate];
 
-// GET /owners/earnings?month=2026-12
 exports.earningsValidator = [
   query("month")
     .optional()
@@ -106,7 +97,6 @@ exports.earningsValidator = [
   validate,
 ];
 
-// GET /owners/venues
 exports.listVenuesValidator = [
   query("status")
     .optional()
@@ -117,10 +107,8 @@ exports.listVenuesValidator = [
   validate,
 ];
 
-// GET /owners/venues/:id
 exports.venueIdValidator = [id("id", "venue id"), validate];
 
-// POST /owners/venues/:id/photos
 exports.addPhotosValidator = [
   id("id", "venue id"),
   body("images")
@@ -129,5 +117,4 @@ exports.addPhotosValidator = [
   validate,
 ];
 
-// DELETE /owners/venues/:id/photos/:photoId
 exports.photoIdValidator = [id("id", "venue id"), id("photoId", "photo id"), validate];

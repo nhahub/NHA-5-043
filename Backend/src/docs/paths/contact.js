@@ -18,12 +18,12 @@ module.exports = {
   "/contact": {
     post: {
       tags: ["Contact"],
-      summary: "Send a Contact us message (guest or signed in)",
+      summary: "Send a Contact us message",
       description:
-        "Public. Send a Bearer token to link the message to your account (your email is used when none is given). " +
-        "Limited to 5 messages per 15 minutes per user (or per IP for guests). " +
+        "Public, no token needed. " +
+        "Limited to 5 messages per 15 minutes per IP. " +
         "If `SUPPORT_EMAIL` is set the support inbox also gets an email.",
-      security: [{}, { bearerAuth: [] }],
+      security: [],
       requestBody: jsonBody(
         {
           type: "object",

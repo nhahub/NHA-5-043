@@ -15,7 +15,6 @@ const {
 
 const router = Router();
 
-// every favorites route needs a logged in player
 router.use(protect, allowedTo("PLAYER"));
 
 router.get("/", getFavoritesValidator, getMyFavorites);

@@ -137,10 +137,9 @@ const image = body("images")
   .withMessage("At least one venue photo is required");
 
 const id = param("id")
-  .isInt({ min: 1, max: 2147483647 }) // bigger ids crash the database query
+  .isInt({ min: 1, max: 2147483647 })
   .withMessage("Invalid venue ID");
 
-// where players send the deposit, e.g. "ahmed@instapay" or a phone number
 const instapayAddress = optionalField("instapayAddress")
   .trim()
   .isLength({ min: 3, max: 100 })
@@ -170,7 +169,6 @@ exports.createVenueValidator = [
   validate,
 ];
 
-// PATCH /owners/venues/:id -> every field is optional, but if it is sent it must be valid
 exports.updateVenueValidator = [
   param("id").isInt({ min: 1, max: 2147483647 }).withMessage("Invalid venue ID"),
   optionalField("name").trim().isLength({ min: 2, max: 60 }).withMessage("Name must be 2-60 characters"),

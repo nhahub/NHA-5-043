@@ -1,6 +1,3 @@
-// OpenAPI 3 spec for the whole API. Served by swagger-ui at /api/v1/docs
-// (raw JSON at /api/v1/docs.json). Each file in ./paths documents one router.
-
 const { fail, ref } = require("./helpers");
 
 const paths = {
@@ -28,7 +25,6 @@ const paths = {
   ...require("./paths/contact"),
 };
 
-// every endpoint can answer 500 (unless it already documents its own 500)
 for (const operations of Object.values(paths)) {
   for (const operation of Object.values(operations)) {
     operation.responses[500] = operation.responses[500] || ref("ServerError");

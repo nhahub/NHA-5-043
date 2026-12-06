@@ -22,8 +22,6 @@ const upload = multer({
   limits: { fileSize: 1024 * 1024 * 5 },
 });
 
-// New venue photos (form-data): "images" (up to 10 files) and/or the older single "image".
-// Afterwards req.files is one array; the first file is the cover.
 upload.venuePhotos = () => {
   const parse = upload.fields([
     { name: "image", maxCount: 1 },

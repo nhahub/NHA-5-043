@@ -4,7 +4,6 @@ const validate = require("../middlewares/validateErrors.middleware");
 
 const SPORTS = ["football", "padel", "basketball", "tennis", "squash", "volleyball"];
 
-// GET /favorites?sport=football
 exports.getFavoritesValidator = [
   query("sport")
     .optional()
@@ -13,10 +12,9 @@ exports.getFavoritesValidator = [
   validate,
 ];
 
-// POST /favorites/:venueId  and  DELETE /favorites/:venueId
 exports.venueIdValidator = [
   param("venueId")
-    .isInt({ min: 1, max: 2147483647 }) // bigger ids crash the database query
+    .isInt({ min: 1, max: 2147483647 })
     .withMessage("Invalid venueId"),
   validate,
 ];

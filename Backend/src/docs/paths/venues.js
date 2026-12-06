@@ -19,7 +19,6 @@ const tags = ["Venues"];
 
 const VENUE_SORTS = ["name", "hourlyPrice", "rating", "reviewsCount", "createdAt"];
 
-// the filters every venue list accepts (venue.controller VENUE_FILTERS)
 const venueListParams = [
   q("search", "Matches name, city, neighborhood or street address", { type: "string" }, { example: "arena" }),
   q("sportCategory", "One or more, comma separated", { type: "string" }, { example: "football,padel" }),
@@ -47,8 +46,6 @@ const listBadQuery = fail("Bad query", listQueryErrors(VENUE_SORTS));
 const venueId = pathId("id", "Venue id");
 const badId = { invalidId: "Invalid venue ID" };
 const notFound = fail("No such venue", "No venue found with that ID");
-
-// ---------- shared operations (also used by /owners and /admins) ----------
 
 const venueFormSchema = {
   type: "object",
@@ -118,7 +115,7 @@ const ownedVenueErrors = {
 
 const pauseVenue = (opTags) => ({
   tags: opTags,
-  summary: "Pause a stadium (stops new bookings)",
+  summary: "Pause a stadium, stops new bookings (owner)",
   security: bearer,
   parameters: [venueId],
   responses: {
@@ -129,7 +126,7 @@ const pauseVenue = (opTags) => ({
 
 const resumeVenue = (opTags) => ({
   tags: opTags,
-  summary: "Resume a paused stadium",
+  summary: "Resume a paused stadium (owner)",
   security: bearer,
   parameters: [venueId],
   responses: {
@@ -140,7 +137,7 @@ const resumeVenue = (opTags) => ({
 
 const deleteVenue = (opTags) => ({
   tags: opTags,
-  summary: "Delete a stadium",
+  summary: "Delete a stadium (owner)",
   description: "Also deletes its photos, bookings, reviews and blocks.",
   security: bearer,
   parameters: [venueId],

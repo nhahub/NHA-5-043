@@ -1,12 +1,3 @@
-// Demo data for local testing:
-//   npm run seed --prefix Backend
-//
-// Every seeded account uses an @el3abha.test email. Running the script again
-// deletes those accounts (their stadiums, bookings, reviews... go with them)
-// and creates everything fresh. Accounts you created yourself are not touched.
-//
-// Stadium photos are real sports photos from Unsplash (free to use), not Cloudinary
-// uploads. Receipts are a placeholder image.
 const bcrypt = require("bcryptjs");
 const db = require("../src/prismaClient");
 
@@ -15,9 +6,6 @@ const { User, Venue, Booking, Review, Favorite, BlockedSlot, ContactMessage } = 
 const PASSWORD = "Password123";
 const SEED_DOMAIN = "@el3abha.test";
 
-// ---------- helpers ----------
-
-// "YYYY-MM-DD" of today + n days (local time)
 function day(n) {
   const d = new Date();
   d.setDate(d.getDate() + n);
@@ -32,40 +20,36 @@ const toTime = (min) =>
   `${String(Math.floor(min / 60) % 24).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 const endOf = (venue, startTime) => toTime(toMinutes(startTime) + venue.bookingDuration);
 
-// An Unsplash photo id -> a VenuePhoto row (the first photo of a venue is its cover)
 const photo = (key, unsplashId, i) => ({
   imageUrl: `https://images.unsplash.com/photo-${unsplashId}?w=1200&h=800&fit=crop&q=80`,
   publicId: `seed/el3abha-${key}-${i}`,
 });
 
-// Checked by hand: each one really shows that sport
 const PHOTOS = {
-  fiveASideCage: "1630420598913-44208d36f9af", // caged 5-a-side pitch, players
-  nightPitch: "1431324155629-1a6deb1dec8d", // floodlit pitch at night
-  cleatsOnTurf: "1529900748604-07564a03e7a6", // boots on a turf corner
-  ballOnGrass: "1574629810360-7efbbe195018", // ball and player on grass
-  pitchFromAbove: "1556056504-5c7696c4c28d", // full pitch from above
-  playersTackle: "1553778263-73a83bab9b0c", // two players, ball
-  ballsOnPitch: "1551958219-acbc608c6377", // match balls, goal behind
-  smallGoalKick: "1560272564-c83b66b1ad12", // player kicking at a small goal
-  ballShadow: "1575361204480-aadea25e6e68", // ball on turf
-  footOnBall: "1579952363873-27f3bade9f55", // foot on a ball
-  pitchLine: "1459865264687-595d652de67e", // grass and white line
-  playerKick: "1517466787929-bc90951d0974", // player kicking
-  padelCourt: "1658491830143-72808ca237e3", // blue padel court and net
-  padelRackets: "1646649853703-7645147474ba", // padel rackets and balls on court
-  padelRacket: "1612534847738-b3af9bc31f0c", // padel racket in hand
-  padelPlayer: "1599474924187-334a4ae5bd3c", // player in an indoor padel hall
-  basketballOutdoor: "1519861531473-9200262188bf", // ball on an outdoor court
-  basketballHoop: "1546519638-68e109498ffc", // hoop and ball
-  basketballGame: "1505666287802-931dc83948e9", // indoor game
-  tennisHardCourt: "1595435934249-5df7ed86e1c0", // blue hard court, balls
-  tennisPlayer: "1622279457486-62dcc4a431d6", // player on a hard court
-  tennisRacket: "1542144582-1ba00456b5e3", // racket and ball on the court lines
+  fiveASideCage: "1630420598913-44208d36f9af",
+  nightPitch: "1431324155629-1a6deb1dec8d",
+  cleatsOnTurf: "1529900748604-07564a03e7a6",
+  ballOnGrass: "1574629810360-7efbbe195018",
+  pitchFromAbove: "1556056504-5c7696c4c28d",
+  playersTackle: "1553778263-73a83bab9b0c",
+  ballsOnPitch: "1551958219-acbc608c6377",
+  smallGoalKick: "1560272564-c83b66b1ad12",
+  ballShadow: "1575361204480-aadea25e6e68",
+  footOnBall: "1579952363873-27f3bade9f55",
+  pitchLine: "1459865264687-595d652de67e",
+  playerKick: "1517466787929-bc90951d0974",
+  padelCourt: "1658491830143-72808ca237e3",
+  padelRackets: "1646649853703-7645147474ba",
+  padelRacket: "1612534847738-b3af9bc31f0c",
+  padelPlayer: "1599474924187-334a4ae5bd3c",
+  basketballOutdoor: "1519861531473-9200262188bf",
+  basketballHoop: "1546519638-68e109498ffc",
+  basketballGame: "1505666287802-931dc83948e9",
+  tennisHardCourt: "1595435934249-5df7ed86e1c0",
+  tennisPlayer: "1622279457486-62dcc4a431d6",
+  tennisRacket: "1542144582-1ba00456b5e3",
 };
 const RECEIPT_URL = "https://picsum.photos/seed/el3abha-receipt/600/900";
-
-// ---------- data ----------
 
 const USERS = [
   { key: "admin", name: "Admin User", email: `admin${SEED_DOMAIN}`, phone: "01000000000", role: "ADMIN" },
@@ -77,7 +61,6 @@ const USERS = [
   { key: "player4", name: "Youssef Adel", email: `player4${SEED_DOMAIN}`, phone: "01566666666", role: "PLAYER" },
 ];
 
-// Real coordinates, so the map and "Get directions" point at the right place
 const VENUES = [
   {
     key: "nasr", owner: "owner1", name: "Nasr City Arena", sportCategory: "football",
@@ -133,7 +116,6 @@ const VENUES = [
     description: "Hard tennis court by the sea breeze of Alexandria. Coaches on request.",
     photos: [PHOTOS.tennisPlayer, PHOTOS.tennisHardCourt, PHOTOS.tennisRacket],
   },
-  // waits for the admin (Stadium approvals page)
   {
     key: "heliopolis", owner: "owner1", name: "Heliopolis Night League", sportCategory: "football",
     pitchSize: "six_a_side", surface: "artificial_turf", hourlyPrice: 700, bookingDuration: 60,
@@ -143,7 +125,6 @@ const VENUES = [
     description: "Brand new 6-a-side pitch waiting for approval.",
     photos: [PHOTOS.pitchLine, PHOTOS.playerKick], status: "pending",
   },
-  // rejected, so the owner can edit and resubmit it
   {
     key: "zamalek", owner: "owner2", name: "Zamalek Padel Room", sportCategory: "padel",
     pitchSize: "five_a_side", surface: "indoor", hourlyPrice: 250, bookingDuration: 60,
@@ -155,10 +136,7 @@ const VENUES = [
   },
 ];
 
-// [player, venue, day offset, start time, status, rejectionReason?]
-// "confirmed" in the past = completed, in the future = upcoming
 const BOOKINGS = [
-  // Ahmed (player@el3abha.test): played at nasr + maadi, can rate maadi (not rated yet)
   ["player1", "nasr", -12, "19:00", "confirmed"],
   ["player1", "nasr", -5, "20:00", "confirmed"],
   ["player1", "maadi", -3, "18:00", "confirmed"],
@@ -166,24 +144,20 @@ const BOOKINGS = [
   ["player1", "zayed", 2, "21:00", "confirmed"],
   ["player1", "nasr", 1, "22:00", "pending"],
   ["player1", "newcairo", 4, "18:30", "pending"],
-  // Sara
   ["player2", "nasr", -20, "18:00", "confirmed"],
   ["player2", "smouha", -8, "10:00", "confirmed"],
   ["player2", "dokki", -6, "16:00", "confirmed"],
   ["player2", "maadi", 3, "20:00", "confirmed"],
   ["player2", "zayed", 1, "19:00", "pending"],
-  // Omar
   ["player3", "nasr", -15, "21:00", "confirmed"],
   ["player3", "zayed", -9, "20:00", "confirmed"],
   ["player3", "newcairo", -4, "11:00", "confirmed"],
   ["player3", "maadi", 1, "19:00", "pending"],
-  // Youssef
   ["player4", "maadi", -11, "17:00", "confirmed"],
   ["player4", "dokki", -7, "18:00", "confirmed"],
   ["player4", "nasr", 5, "18:00", "confirmed"],
 ];
 
-// [player, venue, rating, comment] (only players who played there)
 const REVIEWS = [
   ["player1", "nasr", 5, "Great turf and the lights are strong. Will book again."],
   ["player2", "nasr", 4, "Good pitch, parking was a bit full."],
@@ -202,7 +176,6 @@ const FAVORITES = [
   ["player2", "smouha"],
 ];
 
-// "Contact us" messages for the admin Messages page: [player or null (guest), name, phone, email, message, status]
 const MESSAGES = [
   ["player1", "Ahmed Player", "01033333333", null, "I sent the InstaPay deposit for my New Cairo booking but it was rejected. Can you check?", "new"],
   [null, "Hany Guest", "01277777777", `guest${SEED_DOMAIN}`, "Do you have any football pitches in Mansoura? I would like to book for a team of 10.", "new"],
@@ -210,17 +183,13 @@ const MESSAGES = [
   [null, "Nour Guest", "01188888888", `guest2${SEED_DOMAIN}`, "How can I list my padel courts on El3abha?", "resolved"],
 ];
 
-// ---------- run ----------
-
 async function removeOldSeed() {
   const old = (await User.all()).filter((u) => u.email.endsWith(SEED_DOMAIN));
-  // contact messages are kept when an account is deleted, so remove the seeded ones first
   const oldIds = new Set(old.map((u) => u.id));
   const oldMessages = (await ContactMessage.all()).filter(
     (m) => oldIds.has(m.userId) || (m.email || "").endsWith(SEED_DOMAIN),
   );
   for (const m of oldMessages) await ContactMessage.whereUnique({ id: m.id }).delete();
-  // deleting a user cascades to their venues, bookings, reviews and favorites
   for (const user of old) await User.whereUnique({ id: user.id }).delete();
   return old.length;
 }
@@ -289,7 +258,6 @@ async function main() {
     await ContactMessage.create({ userId: user ? user.id : null, name, phone, email: email || (user ? user.email : null), message, status });
   }
 
-  // the owner closed a slot for maintenance (Availability page)
   await BlockedSlot.create({
     venueId: venues.nasr.id,
     date: new Date(day(2)),

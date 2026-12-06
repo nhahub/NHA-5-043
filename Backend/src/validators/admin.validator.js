@@ -2,8 +2,6 @@ const { param, query } = require("express-validator");
 
 const validate = require("../middlewares/validateErrors.middleware");
 
-// ---------- reusable rules ----------
-
 const fromDate = query("from")
   .optional()
   .isDate({ format: "YYYY-MM-DD", strictMode: true })
@@ -29,9 +27,6 @@ const limit = query("limit")
   .isInt({ min: 1, max: 50 })
   .withMessage("limit must be between 1 and 50");
 
-// ---------- validators per endpoint ----------
-
-// GET /admins/users
 exports.listUsersValidator = [
   query("tab")
     .optional()
@@ -45,13 +40,11 @@ exports.listUsersValidator = [
   validate,
 ];
 
-// PATCH /admins/users/:id/suspend  and  /restore
 exports.userIdValidator = [
   param("id").isInt({ min: 1, max: 2147483647 }).withMessage("Invalid user id"),
   validate,
 ];
 
-// GET /admins/venues
 exports.listVenuesValidator = [
   query("status")
     .optional()
@@ -63,7 +56,6 @@ exports.listVenuesValidator = [
   validate,
 ];
 
-// GET /admins/bookings
 exports.listBookingsValidator = [
   query("status")
     .optional()

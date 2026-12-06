@@ -9,18 +9,12 @@ const Venue = db.orm.public.Venue;
 const Booking = db.orm.public.Booking;
 const Review = db.orm.public.Review;
 
-// ---------------------------------------------------------------
-// GET /reviews/venue/:venueId?rating=5&sort=-createdAt&page=1&limit=10
-// All reviews of a venue + the average rating (public)
-// filters: ?rating=5  ?rating[gte]=4   sort: createdAt, rating (default -createdAt)
-// ---------------------------------------------------------------
 exports.getVenueReviews = async (req, res) => {
   const venue = await Venue.whereUnique({ id: Number(req.params.venueId) })
     .include("reviews", (review) => review.include("user"))
     .first();
   if (!venue) throw new AppError("Venue not found", 404);
 
-  // only send safe user fields (never the password)
   const rows = venue.reviews.map((review) => ({
       id: review.id,
       rating: review.rating,
@@ -38,19 +32,13 @@ exports.getVenueReviews = async (req, res) => {
 
   return sendSuccess(
     res,
-    { ...getRating(venue), reviews: items }, // the average uses all reviews
+    { ...getRating(venue), reviews: items },
     "reviews fetched",
     200,
     meta,
   );
 };
 
-// ---------------------------------------------------------------
-// POST /reviews/venue/:venueId
-// body: { "rating": 5, "comment": "..." }
-// A player can review a venue after playing there.
-// One review per player per venue: posting again updates it.
-// ---------------------------------------------------------------
 exports.addReview = async (req, res) => {
   const venueId = Number(req.params.venueId);
   const { rating, comment } = req.body;
@@ -58,7 +46,6 @@ exports.addReview = async (req, res) => {
   const venue = await Venue.whereUnique({ id: venueId }).first();
   if (!venue) throw new AppError("Venue not found", 404);
 
-  // did this player play here? (a confirmed booking whose game has ended)
   const confirmed = await Booking.where({
     playerId: req.user.id,
     venueId,
@@ -90,10 +77,6 @@ exports.addReview = async (req, res) => {
   );
 };
 
-// ---------------------------------------------------------------
-// DELETE /reviews/venue/:venueId
-// The player removes their own review
-// ---------------------------------------------------------------
 exports.deleteReview = async (req, res) => {
   const venueId = Number(req.params.venueId);
 
