@@ -37,7 +37,6 @@ export default function useBookingHistoryLogic() {
     return new Date(year, month - 1, day, booking.end ?? 24) > new Date();
   };
 
-  // الحجوزات المؤكدة، الأقرب تاريخاً الأول
   const upcoming = bookings
     .filter((b) => UPCOMING_STATUSES.includes(b.status) && isFutureBooking(b))
     .sort((a, b) => String(a.date).localeCompare(String(b.date)));

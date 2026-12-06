@@ -4,7 +4,6 @@ import { useAuth } from "../Auth/AuthContext.js";
 import { useAlert } from "../Alert/AlertContext.js";
 import * as playerService from "../../services/playerService.js";
 
-// The ids of the stadiums the logged in player saved (GET /favorites)
 export function FavoritesProvider({ children }) {
   const { user } = useAuth();
   const { showAlert } = useAlert();
@@ -43,7 +42,6 @@ export function FavoritesProvider({ children }) {
     };
   }, [userId]);
 
-  // The heart turns on/off right away; if the server says no, it goes back.
   const toggleFavorite = useCallback(
     async (stadiumId) => {
       if (!userId) return;

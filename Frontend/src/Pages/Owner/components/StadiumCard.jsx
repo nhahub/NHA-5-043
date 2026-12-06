@@ -17,7 +17,6 @@ export default function StadiumCard({ stadium, favorite = false, onToggleFavorit
 
   return (
     <article
-      // clicking anywhere on the card opens the editor (the buttons inside keep their own action)
       onClick={(e) => !readOnly && onManage && !e.target.closest('button') && onManage()}
       title={readOnly ? undefined : `Edit ${stadium.name}`}
       className={cx(

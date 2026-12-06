@@ -38,10 +38,8 @@ export default function useStadiumDetailsLogic() {
     loadMoreReviews,
   } = useStadiumDetails(id, date);
 
-  // ---------- "Rate this stadium" ----------
   const isPlayer = user?.role === "user";
   const myReview = isPlayer ? allReviews.find((r) => r.userId === user.id) ?? null : null;
-  // a confirmed game here that has already ended (the server checks this too)
   const hasPlayedHere =
     Boolean(stadium) &&
     bookings.some((b) => b.stadiumId === stadium.id && b.status === "completed");
@@ -63,7 +61,6 @@ export default function useStadiumDetailsLogic() {
     : null;
   const payment = stadium ? calculatePayment(stadium.slotPrice, stadium.depositPercent) : null;
 
-  // the server already removes booked, blocked and past times
   const slotsLoading = hoursLoading || freeHours === null;
   const slots = stadium && !slotsLoading ? freeHours : [];
   const hour = slots.includes(pickedHour) ? pickedHour : (slots[0] ?? null);
@@ -105,7 +102,7 @@ export default function useStadiumDetailsLogic() {
     reviewsTotal,
     loadingMore,
     loadMoreReviews,
-    canWriteReview: !user || isPlayer, // owners and admins don't rate
+    canWriteReview: !user || isPlayer,
     hasPlayedHere,
     myReview,
     handleSubmitReview,

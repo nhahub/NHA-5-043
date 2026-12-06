@@ -9,7 +9,6 @@ import { Badge, Button, Card, CardTitle, Field, Modal, Muted, Notice, PageHeadin
 import { useToast } from '../../../Context/Owner/ToastContext.js';
 import { addDays, cx, dayLabel, egp, slotText, todayIso } from '../../../utils/ownerUtils.js';
 
-// this week and the next 3, starting today
 const WEEKS = Array.from({ length: 4 }, (_, i) => {
   const from = addDays(todayIso(), i * 7);
   return { value: from, label: `${dayLabel(from)} – ${dayLabel(addDays(from, 6))}` };
@@ -29,9 +28,9 @@ export default function Availability() {
   const toast = useToast();
   const [stadiumId, setStadiumId] = useState(stadiums[0]?.id);
   const [from, setFrom] = useState(WEEKS[0].value);
-  const [block, setBlock] = useState(null); // { date, startTime, endTime, reason }
+  const [block, setBlock] = useState(null);
   const [blockError, setBlockError] = useState('');
-  const [unblock, setUnblock] = useState(null); // the blocked slot to free
+  const [unblock, setUnblock] = useState(null);
   const blockRef = useRef(null);
   const reasonRef = useRef(null);
 
@@ -42,7 +41,6 @@ export default function Availability() {
   if (!data) return <PageStatus error={error} onRetry={reload} />;
   const { venue, days } = data;
 
-  // ---- block form ----
   const openDays = days.filter((d) => d.slots.some((s) => s.status !== 'past'));
   const slotsOf = (date) => days.find((d) => d.date === date)?.slots.filter((s) => s.status !== 'past') ?? [];
 
@@ -64,7 +62,6 @@ export default function Availability() {
     setBlock((b) => ({ ...b, date, startTime: first.startTime, endTime: first.endTime }));
   };
 
-  // end options: the end of every slot from the chosen start on
   const startSlots = block ? slotsOf(block.date) : [];
   const startIndex = startSlots.findIndex((s) => s.startTime === block?.startTime);
   const endSlots = startSlots.slice(Math.max(startIndex, 0));
@@ -78,7 +75,7 @@ export default function Availability() {
       setBlock(null);
       reload();
     } catch (e) {
-      setBlockError(e.message); // e.g. a booking is inside this time
+      setBlockError(e.message);
     }
   };
 
@@ -241,7 +238,6 @@ function OpeningHours({ venue, onSave }) {
   const [openingTime, setOpening] = useState(venue.openingTime);
   const [closingTime, setClosing] = useState(venue.closingTime);
   const [error, setError] = useState('');
-  // keep the venue's own time in the list even if it is not on the hour (e.g. "16:30")
   const options = (current) => (timeOptions.some((o) => o.value === current) ? timeOptions : [{ value: current, label: timeLabel(current) }, ...timeOptions]);
   const save = () => {
     if (openingTime === closingTime) return setError('Opening and closing time must be different.');

@@ -10,7 +10,6 @@ const EGYPT_MOBILE = /^(\+?20|0)?1[0125]\d{8}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_MESSAGE = 2000;
 
-// same rules as the server, so most mistakes are caught before sending
 function validate(form) {
   const errors = {};
   const name = form.name.trim();
@@ -41,7 +40,6 @@ function Field({ id, label, error, children }) {
 
 export default function ContactForm() {
   const { user } = useAuth();
-  // signed in users don't retype what we already know
   const blank = () => ({ name: user?.name ?? "", phone: user?.phone ?? "", email: user?.email ?? "", message: "" });
 
   const [form, setForm] = useState(blank);

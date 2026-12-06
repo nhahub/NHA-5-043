@@ -7,7 +7,6 @@ import { getOverview } from "../../../services/adminService.js";
 import { ADMIN_ROUTES } from "../adminRoutes.js";
 import { changeText, egp } from "../../../utils/ownerUtils.js";
 
-// where each kind of activity is handled
 const ACTIVITY_LINKS = {
   stadium_submitted: { to: ADMIN_ROUTES.approvals, label: "Review" },
   booking: { to: ADMIN_ROUTES.bookings, label: "View bookings" },

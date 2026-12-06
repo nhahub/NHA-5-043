@@ -13,7 +13,7 @@ export default function useUsersOwners({ tabs }) {
   const { data: accounts, error, reload } = useLoad(getAccounts);
   const [activeTab, setActiveTab] = useState(tabs[0].key);
   const [search, setSearch] = useState("");
-  const [joined, setJoined] = useState(""); // "" = any time, or "2026-12"
+  const [joined, setJoined] = useState("");
   const [busyId, setBusyId] = useState(null);
   const [actionError, setActionError] = useState("");
 

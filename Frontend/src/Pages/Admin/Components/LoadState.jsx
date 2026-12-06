@@ -1,4 +1,3 @@
-// Shown while a page's data is loading, or when it failed to load.
 export default function LoadState({ error, onRetry }) {
   if (!error) return <p className="text-sm text-slate-500">Loading…</p>;
   return (

@@ -3,7 +3,6 @@ import { getFreeHours, getReviews, getStadium } from "../services/playerService.
 
 const REVIEWS_PAGE_SIZE = 3;
 
-// One stadium, its reviews, and the free start times of `date`
 export default function useStadiumDetails(id, date) {
   const [stadium, setStadium] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -30,7 +29,7 @@ export default function useStadiumDetails(id, date) {
           setReviewsShown(REVIEWS_PAGE_SIZE);
         }
       } catch {
-        if (active) setStadium(null); // not found (or not bookable any more)
+        if (active) setStadium(null);
       } finally {
         if (active) setLoading(false);
       }
@@ -43,14 +42,12 @@ export default function useStadiumDetails(id, date) {
     };
   }, [id]);
 
-  // after the player rates: new average on the stadium + the new review in the list
   const refreshReviews = useCallback(async () => {
     const [found, reviews] = await Promise.all([getStadium(id), getReviews(id)]);
     setStadium(found);
     setAllReviews(reviews);
   }, [id]);
 
-  // refetch the free times only when the stadium id or date changes
   const stadiumId = stadium?.id;
   useEffect(() => {
     if (!stadiumId || !date) return;

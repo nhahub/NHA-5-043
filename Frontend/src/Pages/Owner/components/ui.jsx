@@ -6,7 +6,6 @@ import { cx, dayLabel, egp } from "../../../utils/ownerUtils.js";
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40";
 
-/** Image with a grey fallback when the file is missing (so the layout never breaks). */
 export function Img({ src, alt = "", className, fallback }) {
   const [failure, setFailure] = useState({ src, failed: false });
   const failed = failure.src === src && failure.failed;
@@ -168,7 +167,6 @@ export function Notice({ tone = "blue", title, children }) {
   );
 }
 
-/** Earnings per day as simple bars. daily: { "2026-12-01": 1200, ... } */
 export function RevenueChart({ daily = {} }) {
   const days = Object.entries(daily);
   const max = Math.max(1, ...days.map(([, amount]) => amount));
@@ -193,7 +191,6 @@ export function RevenueChart({ daily = {} }) {
   );
 }
 
-// ── Form fields (white bordered box, small label on top, value below) ────────
 export function Field({
   label,
   error,
@@ -367,7 +364,6 @@ export function ToastProvider({ children }) {
   );
   useEffect(() => {
     if (!toast) return undefined;
-    // errors stay a little longer so there is time to read them
     const t = setTimeout(
       () => setToast(null),
       toast.type === "error" ? 5000 : 3200,

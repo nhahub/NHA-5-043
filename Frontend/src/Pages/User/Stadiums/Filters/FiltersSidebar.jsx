@@ -1,7 +1,6 @@
 import FilterControls from "./FilterControls.jsx";
 import Button from "../../../../Components/Button.jsx";
 
-// Desktop Filter
 export default function FiltersSidebar({ filters, onChange, onReset })
  {
   return (

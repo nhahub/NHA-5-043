@@ -2,7 +2,6 @@ import { useId } from "react";
 import InputField from "../../../Components/Fields/InputFields.jsx";
 import { OTP_LENGTH } from "./otpConstants.js";
 
-// value: array of OTP_LENGTH strings ("" = empty). onChange receives a new array.
 export default function OtpInput({ value, onChange, error = false }) {
   const base = useId();
   const focusCell = (i) => document.getElementById(`${base}-${i}`)?.focus();

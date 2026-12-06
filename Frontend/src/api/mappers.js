@@ -1,9 +1,5 @@
-// Turns API objects into the shapes the pages already use.
-// If the API changes, only this file (and the services) need to change.
 import placeholderImage from "../assets/images/staduim.png";
 import { DEPOSIT_PERCENT, facilityLabel, sportLabel, timeToHour } from "./catalog.js";
-
-// ---------- users ----------
 
 const ROLE_FROM_API = { PLAYER: "user", OWNER: "owner", ADMIN: "admin" };
 const ROLE_TO_API = { user: "PLAYER", owner: "OWNER" };
@@ -25,9 +21,6 @@ export function toUser(apiUser) {
   };
 }
 
-// ---------- stadiums (player side) ----------
-
-// A venue from GET /venues or GET /venues/:id -> the stadium card / details shape
 export function toStadium(venue) {
   const photos = venue.photos?.map((p) => p.imageUrl) ?? [];
   const image = venue.imageUrl ?? photos[0] ?? placeholderImage;
@@ -41,8 +34,8 @@ export function toStadium(venue) {
     area: venue.neighborhood,
     address: venue.streetAddress,
     description: venue.description,
-    price: venue.hourlyPrice, // per hour
-    slotPrice: Math.round((venue.hourlyPrice * duration) / 60), // one booking
+    price: venue.hourlyPrice,
+    slotPrice: Math.round((venue.hourlyPrice * duration) / 60),
     durationHours: duration / 60,
     rating: venue.rating ?? 0,
     reviews: venue.reviewsCount ?? 0,
@@ -56,9 +49,6 @@ export function toStadium(venue) {
   };
 }
 
-// ---------- bookings (player side) ----------
-
-// end time as hours; a game that ends after midnight ends "the next day"
 function hoursOf(startTime, endTime) {
   const start = timeToHour(startTime);
   let end = timeToHour(endTime);
@@ -66,7 +56,6 @@ function hoursOf(startTime, endTime) {
   return { start, end };
 }
 
-// A row of GET /bookings/my -> the booking history shape
 export function toBooking(row) {
   const { start, end } = hoursOf(row.startTime, row.endTime);
   return {
@@ -88,11 +77,9 @@ export function toBooking(row) {
     total: row.totalPrice,
     price: row.totalPrice,
     paid: row.paid,
-    status: row.status, // pending | upcoming | completed | rejected (cancelled only on old bookings)
+    status: row.status,
   };
 }
-
-// ---------- reviews ----------
 
 export function toReview(review) {
   return {
@@ -105,9 +92,6 @@ export function toReview(review) {
   };
 }
 
-// ---------- stadiums (owner side) ----------
-
-// A row of GET /owners/venues -> the owner's stadium card
 export function toOwnerStadium(venue) {
   return {
     id: venue.id,
@@ -118,7 +102,7 @@ export function toOwnerStadium(venue) {
     price: venue.hourlyPrice,
     rating: venue.rating ?? 0,
     reviews: venue.reviewsCount ?? 0,
-    status: venue.status, // active | pending | paused | rejected
+    status: venue.status,
     cardImage: venue.coverImage ?? placeholderImage,
     bookingsThisMonth: venue.bookingsThisMonth,
     rejectionReason: venue.rejectionReason,

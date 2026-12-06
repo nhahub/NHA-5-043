@@ -1,9 +1,6 @@
-// Everything a player does: browse stadiums, see free times, book, favorites.
 import { api, getAllPages } from "../api/client.js";
 import { hourToTime, timeToHour } from "../api/catalog.js";
 import { toBooking, toReview, toStadium } from "../api/mappers.js";
-
-// ---------- stadiums ----------
 
 export async function getStadiums() {
   const venues = await getAllPages("/venues", (d) => d.data.venues);
@@ -15,7 +12,6 @@ export async function getStadium(id) {
   return toStadium(data.venue);
 }
 
-// The free start times of one day, as hours: [16, 17, 18.5, 25 (= 1 AM)]
 export async function getFreeHours(stadiumId, date) {
   const { slots } = await api.get(`/bookings/venues/${stadiumId}/slots`, { date });
   const first = slots[0] ? timeToHour(slots[0].startTime) : 0;
@@ -23,7 +19,7 @@ export async function getFreeHours(stadiumId, date) {
     .filter((slot) => slot.available)
     .map((slot) => {
       const hour = timeToHour(slot.startTime);
-      return hour < first ? hour + 24 : hour; // slots after midnight come after the evening ones
+      return hour < first ? hour + 24 : hour;
     });
 }
 
@@ -32,7 +28,6 @@ export async function getReviews(stadiumId) {
   return reviews.map(toReview);
 }
 
-// One review per player per stadium: sending again updates it.
 export async function submitReview(stadiumId, { rating, comment }) {
   const { review } = await api.post(`/reviews/venue/${stadiumId}`, {
     rating,
@@ -41,14 +36,11 @@ export async function submitReview(stadiumId, { rating, comment }) {
   return review;
 }
 
-// ---------- bookings ----------
-
 export async function getMyBookings() {
   const rows = await getAllPages("/bookings/my", (d) => d.bookings);
   return rows.map(toBooking);
 }
 
-// The "Confirm booking" form: the details + the InstaPay receipt file
 export async function createBooking({ stadiumId, date, hour, playerDetails, receipt }) {
   const form = new FormData();
   form.append("venueId", stadiumId);
@@ -63,8 +55,6 @@ export async function createBooking({ stadiumId, date, hour, playerDetails, rece
   const { booking } = await api.post("/bookings", form);
   return booking;
 }
-
-// ---------- favorites ----------
 
 export async function getFavoriteIds() {
   const favorites = await getAllPages("/favorites", (d) => d.favorites);

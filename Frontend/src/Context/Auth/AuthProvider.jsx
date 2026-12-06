@@ -9,13 +9,12 @@ export function AuthProvider({ children }) {
   const [restoring, setRestoring] = useState(true);
   const [restoreError, setRestoreError] = useState(false);
 
-  // On page load: the refresh cookie (if any) brings the session back.
   const loadSession = useCallback(
     () =>
       authService
         .restoreSession()
         .then(setUser)
-        .catch(() => setRestoreError(true)) // the server can't be reached
+        .catch(() => setRestoreError(true))
         .finally(() => setRestoring(false)),
     [],
   );
@@ -28,7 +27,6 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     loadSession();
-    // a request answered 401 and the token couldn't be refreshed -> signed out
     setSessionExpiredHandler(() => setUser(null));
   }, [loadSession]);
 

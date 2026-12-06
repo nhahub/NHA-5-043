@@ -3,7 +3,6 @@ import useLoad from "../../../Hooks/useLoad.js";
 import { getBookings } from "../../../services/adminService.js";
 import { lastMonths } from "../../../api/catalog.js";
 
-// 2 months ahead (upcoming games) + this month + 5 before
 const MONTHS = lastMonths(8, 2);
 const THIS_MONTH = lastMonths(1)[0].value;
 

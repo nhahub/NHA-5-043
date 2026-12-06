@@ -76,7 +76,6 @@ export default function useProfilePersonalInfoLogic({ user, updateUser }) {
       showAlert("Profile updated successfully!", "success");
     } catch (error) {
       setSaveStatus("idle");
-      // e.g. "Email already exists" or "Phone must be a valid Egyptian mobile number"
       setErrorMessage(error.message || "Couldn't save your changes. Try again.");
     }
   }

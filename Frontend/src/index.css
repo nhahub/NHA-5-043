@@ -1,6 +1,4 @@
 @import "tailwindcss";
-
-/* colors used by name in classes, e.g. bg-ink/40 for modal backdrops */
 @theme {
   --color-ink: #17243b;
 }

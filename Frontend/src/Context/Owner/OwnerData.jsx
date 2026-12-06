@@ -6,8 +6,6 @@ import useLoad from '../../Hooks/useLoad.js';
 import { toOwnerStadium } from '../../api/mappers.js';
 import * as api from '../../services/ownerService.js';
 
-// Shared by every owner page: the owner's stadiums.
-// Each page loads its own data (bookings, earnings, ...) from ownerService.
 export function OwnerDataProvider({ children }) {
   const { user } = useAuth();
   const { pathname } = useLocation();

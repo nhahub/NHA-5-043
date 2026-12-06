@@ -5,7 +5,6 @@ import Button from "../../../../Components/Button.jsx";
 import filtersIcon from "../../../../assets/icons/filter.svg";
 import closeIcon from "../../../../assets/icons/close.png";
 
-// mobile filter
 export default function FiltersSheet({ filters, chips, onChange, onReset, onRemoveChip }) 
 {
   const [open, setOpen] = useState(false);

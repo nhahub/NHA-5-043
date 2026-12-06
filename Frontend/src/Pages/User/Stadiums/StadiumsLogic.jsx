@@ -47,7 +47,6 @@ export default function useStadiumsLogic() {
 
   const { stadiums, loading } = useStadiums();
 
-  // ?date= search: ask the server which stadiums still have a free time that day
   const [freeOnDate, setFreeOnDate] = useState({ date: "", ids: null });
   useEffect(() => {
     if (!search.date || stadiums.length === 0) return;

@@ -1,5 +1,3 @@
-// "Contact us" form -> POST /api/v1/contact
-// Works for guests too; when signed in, the access token links the message to the account.
 import { api } from "../api/client.js";
 
 export async function sendContactMessage({ name, phone, email, message }) {

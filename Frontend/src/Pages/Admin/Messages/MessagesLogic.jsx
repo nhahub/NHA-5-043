@@ -31,7 +31,6 @@ export default function useMessages({ tabs }) {
     }
   }
 
-  // opening a new message marks it as read
   function toggleOpen(message) {
     const opening = openId !== message.id;
     setOpenId(opening ? message.id : null);

@@ -5,7 +5,6 @@ export function todayISO() {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
-// hours are numbers: 18 = 6:00 PM, 18.5 = 6:30 PM, 25 = 1:00 AM (after midnight)
 function toHour12(hour) {
   const whole = Math.floor(hour) % 12;
   return whole === 0 ? 12 : whole;
@@ -92,10 +91,6 @@ export function calculatePayment(price, depositPercent) {
   };
 }
 
-// Uses the map pin when the venue has one, otherwise the written address
-// Links to the stadium on Google Maps. Uses the exact pin (lat, lng) when the
-// owner set one, otherwise the written address (with ", Egypt" so Google
-// searches the right country instead of falling back to where you are).
 export function getGoogleMapsLinks(lat, lng, address = "") {
   const isNumber = (value) => value !== null && value !== "" && Number.isFinite(Number(value));
   const hasPin = isNumber(lat) && isNumber(lng);
@@ -112,7 +107,6 @@ export function getGoogleMapsLinks(lat, lng, address = "") {
   };
 }
 
-// "★ 4.5 (12 reviews)" or "No reviews yet"
 export function formatRating(rating, reviews) {
   if (!reviews) return "No reviews yet";
   return `★ ${Number(rating).toFixed(1)} (${reviews} ${reviews === 1 ? "review" : "reviews"})`;

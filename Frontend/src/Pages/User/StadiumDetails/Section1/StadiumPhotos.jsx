@@ -18,7 +18,6 @@ export default function StadiumPhotos({ name, images, isFavorite, onToggleFavori
 
   return (
     <div>
-      {/* Mobile */}
       <div className="relative md:hidden">
         <div
           ref={trackRef}
@@ -59,7 +58,6 @@ export default function StadiumPhotos({ name, images, isFavorite, onToggleFavori
         </div>
       </div>
 
-      {/* Desktop */}
       <div className="hidden md:block">
         <img
           src={images[displayPhoto]}

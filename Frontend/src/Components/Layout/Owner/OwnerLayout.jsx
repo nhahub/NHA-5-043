@@ -19,11 +19,9 @@ export default function OwnerLayout() {
   const { pathname } = useLocation();
   const signOut = useSignOut();
   const [menuOpen, setMenuOpen] = useState(false);
-  // As in the design, the current page is shown as the highlighted pill and the rest follow below it.
   const active = NAV.find((n) => isActive(n.to, pathname)) ?? NAV[0];
   const rest = NAV.filter((n) => n !== active);
 
-  // On screens below 1024px the sidebar is a drawer: close it after navigating or on Esc.
   useEffect(() => {
     if (!menuOpen) return undefined;
     const onKey = (e) => e.key === 'Escape' && setMenuOpen(false);

@@ -12,7 +12,6 @@ export const defaultFilters = {
 export const toggleIn = (list, value) =>
   list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
 
-// small screens
 export const buildChips = (f) => {
   const chips = [];
   if (f.city) chips.push({ key: "city", label: f.city });

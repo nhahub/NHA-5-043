@@ -74,7 +74,7 @@ export default function Bookings() {
   const [selectedId, setSelectedId] = useState(
     () => Number(params.get("select")) || null,
   );
-  const [modal, setModal] = useState(null); // { type: 'contact' | 'receipt' | 'reject', booking }
+  const [modal, setModal] = useState(null);
 
   const load = useCallback(() => ownerService.getBookings(month), [month]);
   const { data: bookings, error, reload } = useLoad(load);
@@ -108,7 +108,6 @@ export default function Bookings() {
     setModal({ type, booking: b });
   };
 
-  // runs an action, then reloads the table and the dashboard counters
   const run = async (action, message) => {
     try {
       await action();

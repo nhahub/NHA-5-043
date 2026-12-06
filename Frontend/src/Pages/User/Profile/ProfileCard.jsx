@@ -1,4 +1,3 @@
-// الكارد الأبيض اللي بيلف كل قسم في البروفايل
 export default function ProfileCard({ id, children }) {
   return (
     <section

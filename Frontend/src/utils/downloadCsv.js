@@ -1,4 +1,3 @@
-// Triggers a browser download of a CSV string.
 export function downloadCsv(filename, csv) {
   const blob = new Blob([csv], { type: "text/csv" });
   const url = URL.createObjectURL(blob);

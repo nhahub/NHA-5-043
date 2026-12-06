@@ -6,29 +6,23 @@ export const cx = (...values) => values.filter(Boolean).join(' ');
 
 export const egp = (n) => `EGP ${Number(n ?? 0).toLocaleString('en-US')}`;
 
-/** '2026-10-18' -> '18 Oct' */
 export function dayLabel(iso) {
   const [, m, d] = iso.slice(0, 10).split('-').map(Number);
   return `${d} ${MONTHS[m - 1]}`;
 }
 
-/** ('18:00', '19:30') -> '6:00 PM–7:30 PM' */
 export const slotText = (startTime, endTime) => `${timeLabel(startTime)}–${timeLabel(endTime)}`;
 
-/** Today in the browser's time zone: '2026-12-04' */
 export const todayIso = () => new Date().toLocaleDateString('en-CA');
 
-/** addDays('2026-12-30', 3) -> '2027-01-02' */
 export function addDays(iso, days) {
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
 }
 
-/** 12.5 -> '+12.5% vs last month', null -> 'No data for last month' */
 export const changeText = (percent) =>
   percent === null || percent === undefined ? 'No data for last month' : `${percent > 0 ? '+' : ''}${percent}% vs last month`;
 
-/** Downloads rows (array of arrays) as a CSV file. */
 export function downloadCsv(filename, rows) {
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const csv = rows.map((r) => r.map(esc).join(',')).join('\r\n');

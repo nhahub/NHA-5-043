@@ -17,7 +17,6 @@ export default function useFavoriteStadiums() {
     [favorites]
   );
 
-  // لو الرياضة المختارة اختفت (شلتي آخر ملعب منها) نرجع لـ All
   const currentFilter =
     activeFilter === "All" || sports.includes(activeFilter)
       ? activeFilter

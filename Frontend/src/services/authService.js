@@ -1,8 +1,6 @@
 import { api, ApiError, refreshAccessToken, setAccessToken } from "../api/client.js";
 import { toApiRole, toUser } from "../api/mappers.js";
 
-// The pages show their own text for these error codes. Any other error keeps
-// the server's message (e.g. "Password must contain a number").
 function rethrow(error, codes) {
   const code = codes[error.message];
   if (code) throw new Error(code, { cause: error });
@@ -39,14 +37,11 @@ export async function logout() {
   try {
     await api.post("/auth/logout");
   } catch {
-    // already logged out on the server: nothing to do
   } finally {
     setAccessToken(null);
   }
 }
 
-// On page load: use the refresh cookie to get a token, then load the user.
-// Returns null when there is no valid session.
 export async function restoreSession() {
   const token = await refreshAccessToken();
   if (!token) return null;
@@ -54,19 +49,16 @@ export async function restoreSession() {
     const { user } = await api.get("/users/profile");
     return toUser(user);
   } catch (error) {
-    if (error instanceof ApiError && error.status === 0) throw error; // offline: let the app show it
+    if (error instanceof ApiError && error.status === 0) throw error;
     setAccessToken(null);
     return null;
   }
 }
 
-// ---------- forgot password: email -> 6-digit code -> new password ----------
-
 export async function sendOtp(email) {
   await api.post("/auth/forgotPassword", { email: email.trim() });
 }
 
-// On success the server sets a short-lived reset cookie for /auth/resetPassword
 export async function verifyOtp(email, code) {
   try {
     await api.post("/auth/verifyResetCode", { resetCode: code });

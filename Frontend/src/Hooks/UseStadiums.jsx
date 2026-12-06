@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { getStadiums } from "../services/playerService.js";
 
-// Every approved and active stadium (GET /venues)
 export default function useStadiums() {
   const [stadiums, setStadiums] = useState([]);
   const [loading, setLoading] = useState(true);

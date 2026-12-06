@@ -18,7 +18,6 @@ import { Badge, Button, Card, CardTitle, Field, Img, Modal, Muted, PageHeading, 
 import { useToast } from '../../../Context/Owner/ToastContext.js';
 import { cx } from '../../../utils/ownerUtils.js';
 
-// The form uses the API field names, so saving needs no mapping.
 const BLANK = {
   name: '', sportCategory: 'football', pitchSize: 'five_a_side', surface: 'artificial_turf', description: '',
   hourlyPrice: '', bookingDuration: '60', city: '', neighborhood: '', streetAddress: '', contactPhone: '',
@@ -37,7 +36,6 @@ const MAX_PHOTO_MB = 5;
 const MAX_PHOTOS = 10;
 const EGYPT_MOBILE = /^(\+?20|0)?1[0125]\d{8}$/;
 
-// a venue from GET /owners/venues/:id -> the form values
 function toForm(venue) {
   const form = {};
   for (const key of Object.keys(BLANK)) form[key] = venue[key] ?? BLANK[key];
@@ -48,7 +46,6 @@ function toForm(venue) {
   return form;
 }
 
-// the form values -> the request body (numbers as numbers, empty values left out)
 function toBody(f) {
   const body = {
     ...f,
@@ -82,7 +79,6 @@ function validate(f) {
   return e;
 }
 
-// Checks the picked files. Returns { files, problem }
 function checkFiles(fileList, room) {
   const files = [];
   let problem = '';
@@ -102,7 +98,6 @@ export default function StadiumEditor({ mode = 'edit' }) {
   const { id } = useParams();
   const { stadiums } = useOwnerData();
   if (mode === 'new') return <EditorForm key="new" />;
-  // "Add / edit stadium" in the menu opens the first stadium (or the empty form)
   if (!id) return <Navigate replace to={stadiums[0] ? `/owner/stadium-editor/${stadiums[0].id}` : '/owner/stadium-editor/new'} />;
   return <EditStadium key={id} id={id} />;
 }
@@ -124,14 +119,13 @@ function EditorForm({ venue, reloadVenue }) {
 
   const [initial] = useState(() => (venue ? toForm(venue) : BLANK));
   const [f, setF] = useState(initial);
-  const [newPhotos, setNewPhotos] = useState([]); // [{ file, url }] (new stadium only)
+  const [newPhotos, setNewPhotos] = useState([]);
   const [errors, setErrors] = useState({});
   const [photoError, setPhotoError] = useState('');
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState(false);
   const [confirmPause, setConfirmPause] = useState(false);
 
-  // free the preview URLs of the picked files when the page closes
   const previewUrls = useRef([]);
   useEffect(() => {
     const urls = previewUrls.current;
@@ -158,7 +152,6 @@ function EditorForm({ venue, reloadVenue }) {
         navigate('/owner/stadiums');
         return;
       }
-      // send only what changed
       const body = toBody(f);
       const before = toBody(initial);
       const changes = Object.fromEntries(Object.entries(body).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(before[k])));
@@ -167,7 +160,7 @@ function EditorForm({ venue, reloadVenue }) {
       const review = status === 'rejected' || (status !== 'pending' && LOCATION_FIELDS.some((k) => k in changes));
       toast(review ? 'Saved and sent to the admin for review.' : 'Changes saved');
       refresh();
-      reloadVenue(); // shows the new "last saved" time
+      reloadVenue();
     } catch (err) {
       toast(err.message, 'error');
     } finally {
@@ -215,7 +208,6 @@ function EditorForm({ venue, reloadVenue }) {
     }
   };
 
-  // new stadium only: move a picked photo to the front so it becomes the cover
   const makeCover = (photo) =>
     setNewPhotos((p) => [p[photo.id], ...p.filter((_, i) => i !== photo.id)]);
 
@@ -234,10 +226,8 @@ function EditorForm({ venue, reloadVenue }) {
 
   const [cover, ...others] = photos;
 
-  // unsaved edits in the form (photos of an existing stadium are saved right away)
   const isDirty = JSON.stringify(f) !== JSON.stringify(initial) || newPhotos.length > 0;
 
-  // open another stadium (by id) or the empty form ('new')
   const goTo = (target) => {
     if (target === (isNew ? 'new' : String(venue.id))) return;
     if (isDirty && !window.confirm('You have unsaved changes. Leave this stadium without saving?')) return;

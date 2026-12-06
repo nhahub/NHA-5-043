@@ -14,7 +14,6 @@ const TABS = [
   { key: "completed", label: "Completed" },
   { key: "rejected", label: "Rejected" },
 ];
-// "cancelled" only shows up on old bookings (cancelling was removed)
 const STATUS_LABEL = { ...Object.fromEntries(TABS.map((t) => [t.key, t.label])), cancelled: "Cancelled" };
 
 export default function Bookings() {

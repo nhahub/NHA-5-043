@@ -7,7 +7,6 @@ export function copyUser(user) {
   return { ...user };
 }
 
-// changes: { name, phone, email } (only what the user can edit)
 export async function updateProfile(userId, changes) {
   const { user } = await api.patch("/users/profile", {
     name: changes.name,
@@ -19,7 +18,6 @@ export async function updateProfile(userId, changes) {
 
 export async function changePassword(userId, currentPassword, newPassword) {
   try {
-    // the server signs new tokens: the old ones stop working after a password change
     const { token } = await api.patch("/users/profile/changePassword", {
       currentPassword,
       newPassword,
@@ -32,7 +30,6 @@ export async function changePassword(userId, currentPassword, newPassword) {
   }
 }
 
-// photo: the image File the user picked
 export async function saveProfilePhoto(userId, photo) {
   const form = new FormData();
   form.append("profilePicture", photo);

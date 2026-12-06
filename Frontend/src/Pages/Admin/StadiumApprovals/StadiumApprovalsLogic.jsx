@@ -7,7 +7,7 @@ export default function useStadiumApprovals({ tabs }) {
   const [activeTab, setActiveTab] = useState(tabs[0].key);
   const [search, setSearch] = useState("");
   const [pickedId, setPickedId] = useState(null);
-  const [checked, setChecked] = useState([]); // the review checklist (only a help for the admin)
+  const [checked, setChecked] = useState([]);
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -20,7 +20,6 @@ export default function useStadiumApprovals({ tabs }) {
   const visible = matches.filter((s) => s.status === activeTab);
   const count = (status) => matches.filter((s) => s.status === status).length;
 
-  // the stadium in the review card: the one picked, or the first in the list
   const selectedId = pickedId ?? visible[0]?.id ?? null;
   const loadSelected = useCallback(() => (selectedId ? getStadium(selectedId) : Promise.resolve(null)), [selectedId]);
   const { data: selected, error: selectedError, reload: reloadSelected } = useLoad(loadSelected);

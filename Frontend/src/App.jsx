@@ -59,7 +59,6 @@ function App() {
 
   return (
     <Routes>
-      {/* Auth */}
       <Route path="/role" element={<ChooseRole />} />
       <Route path="/signup" element={<SignUp />} />
       <Route path="/login" element={<SignIn />} />
@@ -67,7 +66,6 @@ function App() {
       <Route path="/verify-otp" element={<VerifyOtp />} />
       <Route path="/reset-password" element={<ResetPassword />} />
 
-      {/* Guest / User */}
       <Route element={<UserLayout />}>
 
         <Route path="/" element={<GuestHome />} />
@@ -83,7 +81,6 @@ function App() {
         <Route path="/profile" element={<ProtectedRoute allowedRoles={["user"]}><Profile /></ProtectedRoute>} />
       </Route>
 
-      {/* Admin */}
       <Route path={HOME_BY_ROLE.admin} element={<ProtectedRoute allowedRoles={["admin"]}><AdminLayout /></ProtectedRoute>}>
         <Route index element={<Overview />} />
         <Route path="users" element={<UsersOwners />} />
@@ -92,7 +89,6 @@ function App() {
         <Route path="messages" element={<AdminMessages />} />
       </Route>
 
-      {/* Owner */}
       <Route path={HOME_BY_ROLE.owner} element={<ProtectedRoute allowedRoles={["owner"]}><OwnerLayout /></ProtectedRoute>}>
         <Route index element={<OwnerOverview />} />
         <Route path="stadiums" element={<OwnerStadiumListings />} />

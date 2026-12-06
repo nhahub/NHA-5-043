@@ -4,7 +4,6 @@ import { useAuth } from "../Auth/AuthContext.js";
 import * as playerService from "../../services/playerService.js";
 import { sortBookingsNewestFirst } from "../../utils/bookingUtils.js";
 
-// The logged in player's bookings (GET /bookings/my)
 export function BookingProvider({ children }) {
   const { user } = useAuth();
   const isPlayer = user?.role === "user";
@@ -44,7 +43,6 @@ export function BookingProvider({ children }) {
     };
   }, [isPlayer, userId]);
 
-  // Sends the booking + InstaPay receipt, then reloads the history.
   async function addBooking({ stadium, date, hour, playerDetails, receipt }) {
     const booking = await playerService.createBooking({
       stadiumId: stadium.id,

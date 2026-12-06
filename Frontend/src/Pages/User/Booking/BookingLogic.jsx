@@ -106,7 +106,6 @@ export default function useBookingLogic() {
       setSubmitted(true);
       showAlert("Booking request submitted!", "success");
     } catch (error) {
-      // e.g. "This slot is already booked" or a phone number the server rejects
       showAlert(error.message, "error");
     } finally {
       setSubmitting(false);

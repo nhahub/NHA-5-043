@@ -206,7 +206,6 @@ model Review {
     @@index([venueId])
 }
 
-// A time range the owner closed (maintenance, private event, ...)
 model BlockedSlot {
     id Int @id @default(autoincrement())
 
@@ -223,11 +222,9 @@ model BlockedSlot {
     @@index([venueId, date])
 }
 
-// A message sent from the "Contact us" page (guests or signed in users)
 model ContactMessage {
     id Int @id @default(autoincrement())
 
-    // set when the sender was signed in; kept as null if the account is deleted
     userId Int?
     user   User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 

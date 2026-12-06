@@ -1,10 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 
-// Runs `load()` (an async function) and keeps its result.
-// `load` must come from useCallback: when it changes, the data is loaded again.
-//
-//   const load = useCallback(() => getBookings(month), [month]);
-//   const { data, error, loading, reload } = useLoad(load);
 export default function useLoad(load) {
   const [state, setState] = useState({ data: null, error: null, loading: true });
   const [version, setVersion] = useState(0);

@@ -20,7 +20,6 @@ export default function ReviewsCard({
   return (
     <section className="rounded-[20px] border border-[#E2E8F0] bg-white p-[20px] sm:p-[32px]">
       {canWriteReview && onSubmitReview && (
-        // key: refill the form when the player's saved review changes
         <ReviewForm
           key={myReview ? `${myReview.id}-${myReview.rating}-${myReview.comment}` : "new"}
           myReview={myReview}
