@@ -25,9 +25,8 @@
     <tr><th>Group</th><td>ALX5_SWD2_S1</td></tr>
     <tr><th>Instructor</th><td>Abdelwahab Mohamed</td></tr>
     <tr><th>Team Leader</th><td>Omar Gamal</td></tr>
-    <tr><th>Main repository</th><td>github.com/omar-gamal18/El3abha</td></tr>
-    <tr><th>Frontend repository</th><td>github.com/habiba-mahfouz/El3abha</td></tr>
-    <tr><th>Document date</th><td>6 December 2026</td></tr>
+    <tr><th>Main repository</th><td>github.com/nhahub/NHA-5-043</td></tr>
+    <tr><th>Document date</th><td>Friday, 4 December 2026</td></tr>
   </table>
   <table class="team">
     <thead><tr><th>Team member</th><th>Role</th></tr></thead>
@@ -128,7 +127,7 @@ gantt
   Connect screens to the API              :done, e1, 2026-11-27, 2026-12-04
   Testing and bug fixing                  :done, e2, 2026-11-23, 2026-12-04
   section Delivery
-  Documentation and presentation          :active, f1, 2026-11-27, 2026-12-06
+  Documentation and presentation          :done, f1, 2026-11-27, 2026-12-04
 </pre>
 </div>
 <p class="small" style="text-align:center;margin-top:-2pt">Figure 1 – Project timeline (Gantt chart).</p>
@@ -140,7 +139,7 @@ gantt
   <tr><td>M2</td><td>Design complete</td><td class="nowrap">6 Nov 2026</td><td>Figma wireframes and mockups, ERD, architecture, API design</td></tr>
   <tr><td>M3</td><td>Backend feature-complete</td><td class="nowrap">30 Nov 2026</td><td>REST API (67 endpoints), database migrations, seed data</td></tr>
   <tr><td>M4</td><td>Integrated system</td><td class="nowrap">4 Dec 2026</td><td>Frontend connected to the API, Swagger docs, tested build</td></tr>
-  <tr><td>M5</td><td>Final delivery</td><td class="nowrap">6 Dec 2026</td><td>This documentation, README, presentation, infographic</td></tr>
+  <tr><td>M5</td><td>Final delivery</td><td class="nowrap">4 Dec 2026</td><td>This documentation, README, presentation, infographic</td></tr>
 </table>
 
 <h3>Resource allocation</h3>
@@ -180,7 +179,7 @@ gantt
 </table>
 
 <h2 data-toc="1.5 KPIs (Key Performance Indicators)">1.5 KPIs (Key Performance Indicators)</h2>
-<p>Measured values come from the local test run on 6 Dec 2026 (section 6). KPIs that need real users or a public deployment are targets for after launch.</p>
+<p>Measured values come from the local test run (section 6). KPIs that need real users or a public deployment are targets for after launch.</p>
 <table class="compact">
   <thead><tr><th style="width:22%">KPI</th><th style="width:25%">Target</th><th>How it is measured</th><th style="width:22%">Current value</th></tr></thead>
   <tr><td>API response time</td><td>p95 &lt; 500 ms for read endpoints</td><td>100 sequential requests per endpoint against the local server</td><td><!--BENCHSUMMARY--></td></tr>
@@ -1029,15 +1028,13 @@ flowchart TB
 
 <h2 data-toc="5.2 Version Control &amp; Collaboration">5.2 Version Control &amp; Collaboration</h2>
 <table class="kv compact">
-  <tr><th>Main repository</th><td><a>https://github.com/omar-gamal18/El3abha</a> (public) – backend, and since 4 Dec 2026 the integrated frontend in <code>Frontend/</code></td></tr>
-  <tr><th>Frontend repository</th><td><a>https://github.com/habiba-mahfouz/El3abha</a> (public, branch <code>Final</code>) – the frontend team’s repository</td></tr>
-  <tr><th>History</th><td>Main repository: 88 commits on <code>main</code> from 20 Oct to 6 Dec 2026</td></tr>
+  <tr><th>Main repository</th><td><a>https://github.com/nhahub/NHA-5-043</a> (public) – the complete project: backend in <code>Backend/</code>, frontend in <code>Frontend/</code></td></tr>
 </table>
 <h3>Branching strategy &amp; workflow</h3>
 <ul>
-  <li><strong>Fork &amp; pull request workflow.</strong> The team leader owns the main repository. Ahmed Arafa worked on his own <strong>fork</strong> and sent his backend work as <strong>pull requests</strong>, which the team leader reviewed and brought into <code>main</code>. The frontend team worked the same way on GitHub with pull requests.</li>
-  <li><code>main</code> is the stable branch that always runs; the frontend repository uses <code>Final</code> as its default branch.</li>
-  <li>The frontend was first developed against mock data in its own repository, then moved into the main repository and connected to the real API (API client, services and mappers) on 4 Dec 2026.</li>
+  <li><strong>Fork &amp; pull request workflow.</strong> During development the team leader owned the backend repository. Ahmed Arafa worked on his own <strong>fork</strong> and sent his backend work as <strong>pull requests</strong>, which the team leader reviewed and brought into <code>main</code>. The frontend team worked the same way on GitHub with pull requests.</li>
+  <li><code>main</code> is the stable branch that always runs.</li>
+  <li>The frontend was first developed against mock data in its own repository, then moved into the same repository as the backend and connected to the real API (API client, services and mappers) on 4 Dec 2026.</li>
 </ul>
 <h3>Commit history &amp; documentation</h3>
 <p>Commit messages name the change (for example <em>“init prisma”</em>, <em>“feat: add API client, catalog, and mappers for sports venue booking system”</em>). The root <code>README.md</code> documents setup, scripts, environment variables, the API and known limitations, and the API itself is documented in Swagger.</p>
@@ -1053,8 +1050,8 @@ flowchart TB
 </table>
 <h3>Installation &amp; configuration</h3>
 <pre class="code"><span class="c"># 1. clone and install (the root postinstall installs Backend and Frontend too)</span>
-git clone https://github.com/omar-gamal18/El3abha.git
-cd El3abha
+git clone https://github.com/nhahub/NHA-5-043.git
+cd NHA-5-043
 npm install
 <span class="c"># 2. configure the API</span>
 cp Backend/.env.example Backend/.env     <span class="c"># then fill in the values below</span>

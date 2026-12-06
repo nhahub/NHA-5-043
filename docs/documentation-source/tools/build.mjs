@@ -19,10 +19,8 @@ const ORDER = ["TC-01", "TC-02", "TC-03", "TC-04", "TC-05", "TC-06", "TC-07", "T
   "TC-32", "TC-34", "TC-35", "TC-36", "TC-37", "TC-38", "TC-39", "TC-40"];
 const runs = ["apitests-run3.json", "apitests-run5.json", "apitests-run6.json", "apitests-run7.json"].filter((f) => fs.existsSync(path.join(DOC, f))).map(readJson);
 const byId = {};
-let lastRun = null;
 for (const run of runs) {
-  for (const r of run.results) byId[r.id] = { ...r, runAt: run.runAt };
-  if (!lastRun || run.runAt > lastRun) lastRun = run.runAt;
+  for (const r of run.results) byId[r.id] = r;
 }
 const missing = ORDER.filter((id) => !byId[id]);
 if (missing.length) throw new Error("missing test results: " + missing.join(", "));
@@ -41,9 +39,7 @@ const passed = tests.filter((t) => t.pass).length;
 const cleanActual = (a) => esc(a).replace(/\(Nasr City Arena, (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})\)/, "(Nasr City Arena, $1 $2)");
 const testRows = tests.map((t) => `<tr><td class="nowrap">${t.no}</td><td>${esc(t.area)}</td><td>${esc(t.title)}</td><td>${esc(t.expected)}</td><td>${cleanActual(t.actual)}</td><td class="c">${t.pass ? '<span class="badge pass">Pass</span>' : '<span class="badge fail">Fail</span>'}</td></tr>`).join("\n");
 const testsHtml = `<table class="compact"><thead><tr><th style="width:7%">ID</th><th style="width:9%">Area</th><th style="width:23%">Test case</th><th style="width:20%">Expected result</th><th>Actual result</th><th class="c" style="width:7%">Status</th></tr></thead>${testRows}</table>`;
-const runDate = new Date(lastRun);
-const fmtDate = runDate.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Cairo" });
-const testSummary = `<div class="note ok"><p><strong>${tests.length} test cases executed, ${passed} passed, ${tests.length - passed} failed</strong> – run on ${fmtDate} against <code>http://localhost:5000/api/v1</code> with the seed accounts. “Actual result” is the status code and message the API really returned.</p></div>`;
+const testSummary = `<div class="note ok"><p><strong>${tests.length} test cases executed, ${passed} passed, ${tests.length - passed} failed</strong> – run against <code>http://localhost:5000/api/v1</code> with the seed accounts. “Actual result” is the status code and message the API really returned.</p></div>`;
 
 const spec = require(path.join(REPO, "Backend/src/docs/swagger.js"));
 const MODULES = { "auth.route.js": "Authentication", "venue.route.js": "Stadiums (venues)", "booking.route.js": "Bookings", "user.route.js": "Users / profile", "owner.route.js": "Owner workspace", "admin.route.js": "Admin console", "favorite.route.js": "Favorites", "review.route.js": "Reviews", "contact.route.js": "Contact us" };
