@@ -36,7 +36,6 @@ const refreshCookieOptions = {
 const sendAuthResponse = (res, user, message, statusCode) => {
   res.cookie(REFRESH_COOKIE, signRefreshToken(user), refreshCookieOptions);
 
-  // only the public fields (never the password or the reset tokens)
   return sendSuccess(
     res,
     { user: sanitizeUser(user), token: signAccessToken(user) },
@@ -56,15 +55,20 @@ exports.signup = async (req, res, next) => {
 
   const hashedPass = await bcrypt.hash(password, 12);
 
-  const user = await User.select("id", "name", "email", "phone", "role", "createdAt").create(
-    {
-      name,
-      email,
-      phone,
-      password: hashedPass,
-      role,
-    },
-  );
+  const user = await User.select(
+    "id",
+    "name",
+    "email",
+    "phone",
+    "role",
+    "createdAt",
+  ).create({
+    name,
+    email,
+    phone,
+    password: hashedPass,
+    role,
+  });
 
   return sendAuthResponse(res, user, "User created successfully", 201);
 };
@@ -84,10 +88,12 @@ exports.login = async (req, res, next) => {
     return next(new AppError("Invalid email or password", 401));
   }
 
-  // checked after the password, so only the real owner learns the account is suspended
   if (!user.isActive) {
     return next(
-      new AppError("Your account has been suspended. Please contact support.", 403),
+      new AppError(
+        "Your account has been suspended. Please contact support.",
+        403,
+      ),
     );
   }
 
@@ -137,8 +143,6 @@ exports.forgotPassword = async (req, res, next) => {
   const { email } = req.body;
   const user = await User.first({ email });
 
-  // same answer whether the email exists or not,
-  // so nobody can use this endpoint to find out who has an account
   if (!user) {
     return sendSuccess(res, null, FORGOT_PASSWORD_MESSAGE, 200);
   }
@@ -283,7 +287,6 @@ exports.deleteMe = async (req, res, next) => {
     return next(new AppError("User not found", 404));
   }
 
-  // 400, not 401: a 401 tells the app the session expired and makes it call /auth/refresh
   const isMatch = await bcrypt.compare(currentPassword, user.password);
   if (!isMatch) {
     return next(new AppError("Current password is incorrect", 400));
@@ -291,7 +294,6 @@ exports.deleteMe = async (req, res, next) => {
 
   await User.whereUnique({ id: user.id }).delete();
 
-  // the account is gone, so remove its profile picture from Cloudinary too
   if (user.profilePicturePublicId) {
     deleteFromCloudinary(user.profilePicturePublicId).catch(console.error);
   }

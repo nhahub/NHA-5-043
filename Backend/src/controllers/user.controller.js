@@ -34,11 +34,19 @@ exports.updateUserProfile = async (req, res, next) => {
   const { name, email, phone } = req.body;
 
   const updates = {};
-  if (name !== undefined) updates.name = name;
-  if (email !== undefined) updates.email = email;
-  if (phone !== undefined) updates.phone = phone;
+  let hasUpdates = false;
 
-  if (email !== undefined) {
+  if (name) {
+    updates.name = name;
+    hasUpdates = true;
+  }
+
+  if (phone) {
+    updates.phone = phone;
+    hasUpdates = true;
+  }
+
+  if (email) {
     const existing = await User.select("id")
       .where({ email })
       .where((u) => u.id.neq(req.user.id))
@@ -47,16 +55,18 @@ exports.updateUserProfile = async (req, res, next) => {
     if (existing) {
       return next(new AppError("Email already exists", 409));
     }
+
+    updates.email = email;
+    hasUpdates = true;
   }
 
   const query = User.whereUnique({ id: req.user.id }).select(
     ...PUBLIC_USER_FIELDS,
   );
 
-  const updatedUser =
-    Object.keys(updates).length > 0
-      ? await query.update(updates)
-      : await query.first();
+  const updatedUser = hasUpdates
+    ? await query.update(updates)
+    : await query.first();
 
   if (!updatedUser) {
     return next(new AppError("User not found", 404));
@@ -100,15 +110,14 @@ exports.uploadProfilePicture = async (req, res, next) => {
     updatedUser = await User.whereUnique({ id: req.user.id })
       .select(...PUBLIC_USER_FIELDS)
       .update({
-        profilePicture: getOptimizedImageUrl(publicId), // the link the app shows
-        profilePicturePublicId: publicId, // the id Cloudinary needs to delete it later
+        profilePicture: getOptimizedImageUrl(publicId),
+        profilePicturePublicId: publicId,
       });
   } catch (error) {
     await deleteFromCloudinary(publicId);
     throw error;
   }
 
-  // the new picture is saved, now remove the old one from Cloudinary
   if (currentUser.profilePicturePublicId) {
     await deleteFromCloudinary(currentUser.profilePicturePublicId).catch(
       console.error,
@@ -132,7 +141,6 @@ exports.deleteProfilePicture = async (req, res, next) => {
     return next(new AppError("No profile picture to delete", 400));
   }
 
-  // pictures uploaded before this fix have no public id, so there is nothing to delete in the cloud
   if (user.profilePicturePublicId) {
     try {
       await deleteFromCloudinary(user.profilePicturePublicId);
@@ -148,6 +156,5 @@ exports.deleteProfilePicture = async (req, res, next) => {
     profilePicturePublicId: null,
   });
 
-  // 204 has no body
   return res.status(204).send();
 };

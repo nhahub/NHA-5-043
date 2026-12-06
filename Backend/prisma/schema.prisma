@@ -21,13 +21,12 @@ model User {
     passwordResetVerified Boolean   @default(false)
 
     profilePicture         String?
-    profilePicturePublicId String? // needed to delete the picture from Cloudinary
-    photo          String?
+    profilePicturePublicId String?
 
-    venues   Venue[]
-    bookings  Booking[]
-    favorites Favorite[]
-    reviews   Review[]
+    venues          Venue[]
+    bookings        Booking[]
+    favorites       Favorite[]
+    reviews         Review[]
     contactMessages ContactMessage[]
 
     @@index([passwordResetCode])
@@ -63,7 +62,7 @@ model Venue {
     instapayAddress String?
 
     photos     VenuePhoto[]
-    facilities Facility[]   @default([])
+    facilities Facility[]    @default([])
     bookings   Booking[]
     favorites  Favorite[]
     reviews    Review[]

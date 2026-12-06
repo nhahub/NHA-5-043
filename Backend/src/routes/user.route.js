@@ -20,8 +20,11 @@ router.use(protect);
 
 router.get("/profile", getUserProfile);
 router.patch("/profile", updateProfileValidator, updateUserProfile);
-// to delete the account use DELETE /profile/deleteMe (it asks for the password)
-router.patch("/profile/changePassword", changePasswordValidator, changePassword);
+router.patch(
+  "/profile/changePassword",
+  changePasswordValidator,
+  changePassword,
+);
 router.delete("/profile/deleteMe", deleteMe);
 
 router.post(
