@@ -1,4 +1,4 @@
-const AppError = require("../utils/apperr");
+const AppError = require("../utils/appError");
 const { sendSuccess } = require("../utils/apiResponse");
 const { PUBLIC_USER_FIELDS, sanitizeUser } = require("../utils/sanitizeUser");
 const db = require("../prismaClient");

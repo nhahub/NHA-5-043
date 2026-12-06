@@ -1,6 +1,6 @@
 const multer = require("multer");
 
-const AppError = require("../utils/apperr");
+const AppError = require("../utils/appError");
 
 // Payment receipts: JPG, PNG or PDF, max 10 MB
 const uploadReceipt = multer({

@@ -1,4 +1,4 @@
-const AppError = require("../utils/apperr");
+const AppError = require("../utils/appError");
 const { sendSuccess } = require("../utils/apiResponse");
 const ApiFeatures = require("../utils/ApiFeatures");
 const { getRating } = require("../utils/rating");
@@ -12,26 +12,21 @@ const {
 
 const Venue = db.orm.public.Venue;
 
-// ---------- for the "get all" endpoints ----------
-
-// Loads stadiums with their photos and ratings
 const loadVenues = (filter) =>
   Venue.where(filter)
     .include("photos", (photo) => photo.select("id", "imageUrl"))
     .include("reviews", (review) => review.select("rating"))
     .all();
 
-// One stadium card: every venue field + cover image + rating
 const venueRow = (venue) => {
   const { photos, reviews, ...fields } = venue;
   return {
     ...fields,
     imageUrl: photos[0] ? photos[0].imageUrl : null,
-    ...getRating(venue), // rating + reviewsCount
+    ...getRating(venue),
   };
 };
 
-// ?sportCategory=football&city=cairo&hourlyPrice[gte]=300&rating[gte]=4&facilities=parking
 const VENUE_FILTERS = {
   sportCategory: "exact",
   pitchSize: "exact",
@@ -43,9 +38,8 @@ const VENUE_FILTERS = {
   rating: "number",
   facilities: "array",
 };
-// ?search=arena  -> name, city, neighborhood or street
+
 const VENUE_SEARCH = ["name", "city", "neighborhood", "streetAddress"];
-// ?sort=-rating,hourlyPrice
 const VENUE_SORTS = [
   "name",
   "hourlyPrice",
@@ -54,7 +48,6 @@ const VENUE_SORTS = [
   "createdAt",
 ];
 
-// filter -> search -> sort -> page -> fields, then send
 const sendVenueList = (req, res, venues, extraFilters = {}) => {
   const { items, meta } = new ApiFeatures(venues.map(venueRow), req.query)
     .filter({ ...VENUE_FILTERS, ...extraFilters })
@@ -93,7 +86,6 @@ const findOwnedVenue = async (req) => {
   return venue;
 };
 
-// POST /venues  (form-data) -> photos in "images" (up to 10, the first one is the cover)
 exports.createVenue = async (req, res, next) => {
   const publicIds = [];
 
@@ -158,15 +150,15 @@ exports.createVenue = async (req, res, next) => {
       201,
     );
   } catch (error) {
-    // the venue was not saved, so delete the photos already uploaded
     await Promise.all(
-      publicIds.map((publicId) => deleteFromCloudinary(publicId).catch(console.error)),
+      publicIds.map((publicId) =>
+        deleteFromCloudinary(publicId).catch(console.error),
+      ),
     );
     next(error);
   }
 };
 
-// GET /venues?sportCategory=football&city=cairo&hourlyPrice[lte]=800&sort=-rating&page=1&limit=10
 exports.getAllVenues = async (req, res, next) => {
   const venues = await loadVenues({ status: "approved", isActive: true });
   return sendVenueList(req, res, venues);
@@ -196,7 +188,6 @@ exports.getVenue = async (req, res, next) => {
     return next(new AppError("No venue found with that ID", 404));
   }
 
-  // the details page needs every photo and the average rating
   const { reviews, ...details } = venue;
   return sendSuccess(
     res,
@@ -206,7 +197,6 @@ exports.getVenue = async (req, res, next) => {
   );
 };
 
-// GET /venues/my?status=pending&isActive=false&sort=name
 exports.getMyVenues = async (req, res, next) => {
   const venues = await loadVenues({ ownerId: req.user.id });
   return sendVenueList(req, res, venues, {
@@ -250,11 +240,9 @@ exports.deleteVenue = async (req, res, next) => {
 
   await Venue.whereUnique({ id: venue.id }).delete();
 
-  // 204 has no body
   return res.status(204).send();
 };
 
-// GET /venues/admin/all?status=pending&ownerId=86
 exports.getAllVenuesAdmin = async (req, res, next) => {
   const venues = await loadVenues({});
   return sendVenueList(req, res, venues, {
@@ -273,7 +261,7 @@ exports.approveVenue = async (req, res, next) => {
 
   const venue = await Venue.whereUnique({ id }).update({
     status: "approved",
-    rejectionReason: null, // clear the reason if it was rejected before
+    rejectionReason: null,
   });
 
   if (!venue) {

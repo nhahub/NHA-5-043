@@ -42,24 +42,9 @@ router.post(
   createVenue,
 );
 
-router.patch(
-  "/:id/pause",
-  allowedTo("OWNER", "ADMIN"),
-  venueIdValidator,
-  pauseVenue,
-);
-router.patch(
-  "/:id/resume",
-  allowedTo("OWNER", "ADMIN"),
-  venueIdValidator,
-  resumeVenue,
-);
-router.delete(
-  "/:id",
-  allowedTo("OWNER", "ADMIN"),
-  venueIdValidator,
-  deleteVenue,
-);
+router.patch("/:id/pause", allowedTo("OWNER"), venueIdValidator, pauseVenue);
+router.patch("/:id/resume", allowedTo("OWNER"), venueIdValidator, resumeVenue);
+router.delete("/:id", allowedTo("OWNER"), venueIdValidator, deleteVenue);
 
 router.use(allowedTo("ADMIN"));
 

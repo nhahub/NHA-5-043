@@ -1,4 +1,4 @@
-const AppError = require("./apperr");
+const AppError = require("./appError");
 
 // Filtering, sorting, paging and selecting for every "get all" endpoint.
 // It works on the list (array) the controller already loaded and turned into rows.

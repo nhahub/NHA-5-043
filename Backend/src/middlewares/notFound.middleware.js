@@ -1,4 +1,4 @@
-const AppError = require("../utils/apperr");
+const AppError = require("../utils/appError");
 
 const notFound = (req, res, next) => {
   next(new AppError(`Route not found: ${req.originalUrl}`, 404));

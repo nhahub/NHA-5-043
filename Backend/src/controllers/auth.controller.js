@@ -3,7 +3,7 @@ const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
-const AppError = require("../utils/apperr");
+const AppError = require("../utils/appError");
 const { sendSuccess } = require("../utils/apiResponse");
 const { sanitizeUser } = require("../utils/sanitizeUser");
 const { sendEmail } = require("../utils/sendEmail");

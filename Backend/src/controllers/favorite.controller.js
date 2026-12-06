@@ -1,4 +1,4 @@
-const AppError = require("../utils/apperr");
+const AppError = require("../utils/appError");
 const { sendSuccess } = require("../utils/apiResponse");
 const { isUniqueViolation } = require("../utils/isUniqueViolation");
 const { getRating } = require("../utils/rating");

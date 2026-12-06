@@ -1,4 +1,4 @@
-const AppError = require("../utils/apperr");
+const AppError = require("../utils/appError");
 const { sendSuccess } = require("../utils/apiResponse");
 const { isUniqueViolation } = require("../utils/isUniqueViolation");
 const {
@@ -18,14 +18,9 @@ const Booking = db.orm.public.Booking;
 const Favorite = db.orm.public.Favorite;
 const BlockedSlot = db.orm.public.BlockedSlot;
 
-const DEPOSIT_PERCENT = 0.2; // player pays 20% now, the rest at the venue
-const ACTIVE_STATUSES = ["pending", "confirmed"]; // these statuses block a slot
+const DEPOSIT_PERCENT = 0.2;
+const ACTIVE_STATUSES = ["pending", "confirmed"];
 
-// ---------------------------------------------------------------
-// Small helpers
-// ---------------------------------------------------------------
-
-// true if this slot on this date has already started
 function isPastSlot(date, slot) {
   const slotStart = new Date(`${date}T00:00:00`);
   slotStart.setMinutes(slot.start);
@@ -38,7 +33,6 @@ function getPrices(venue) {
   return { total, deposit, payAtVenue: total - deposit };
 }
 
-// The venue info shown in the "Booking summary" card
 function venueSummary(venue) {
   return {
     id: venue.id,
@@ -53,13 +47,11 @@ function venueSummary(venue) {
   };
 }
 
-// Never send the Cloudinary id to the client
 function hideInternalFields(booking) {
   const { receiptPublicId, ...rest } = booking;
   return rest;
 }
 
-// One row of the "Games played" table
 function historyRow(booking) {
   return {
     id: booking.id,
@@ -73,9 +65,6 @@ function historyRow(booking) {
   };
 }
 
-// Checks the venue exists, the slot is real, not in the past and not taken.
-// (The format of venueId / date / startTime is checked in booking.validator.js)
-// Used by both checkout and create booking.
 async function checkSlot(venueId, date, startTime) {
   const venue = await Venue.whereUnique({ id: Number(venueId) })
     .include("photos")
@@ -95,7 +84,6 @@ async function checkSlot(venueId, date, startTime) {
     throw new AppError("This time has already passed", 400);
   }
 
-  // the owner closed this time (maintenance, private event, ...)
   const blocks = await BlockedSlot.where({ venueId: venue.id, date }).all();
   if (isSlotBlocked(slot, blocks, venue)) {
     throw new AppError("This time is not available", 409);
@@ -113,10 +101,6 @@ async function checkSlot(venueId, date, startTime) {
   return { venue, slot, existing };
 }
 
-// ---------------------------------------------------------------
-// GET /bookings/venues/:id/slots?date=2026-12-12
-// Slot picker: all slots of the day and whether each one is free
-// ---------------------------------------------------------------
 exports.getVenueSlots = async (req, res) => {
   const { date } = req.query;
 
@@ -125,7 +109,10 @@ exports.getVenueSlots = async (req, res) => {
     throw new AppError("Venue not found", 404);
   }
 
-  const bookings = await Booking.where({ venueId: venue.id, date: new Date(date) })
+  const bookings = await Booking.where({
+    venueId: venue.id,
+    date: new Date(date),
+  })
     .where((b) => b.status.in(ACTIVE_STATUSES))
     .all();
   const takenTimes = bookings.map((b) => b.startTime);
@@ -143,10 +130,6 @@ exports.getVenueSlots = async (req, res) => {
   return sendSuccess(res, { price: venue.hourlyPrice, slots }, "slots fetched");
 };
 
-// ---------------------------------------------------------------
-// GET /bookings/checkout?venueId=2&date=2026-12-12&startTime=18:00
-// Everything the "Complete your booking" page shows
-// ---------------------------------------------------------------
 exports.getCheckout = async (req, res) => {
   const { venueId, date, startTime } = req.query;
   const { venue, slot } = await checkSlot(venueId, date, startTime);
@@ -230,7 +213,9 @@ exports.createBooking = async (req, res) => {
 
     return sendSuccess(
       res,
-      { booking: { ...hideInternalFields(booking), venue: venueSummary(venue) } },
+      {
+        booking: { ...hideInternalFields(booking), venue: venueSummary(venue) },
+      },
       "booking submitted, waiting for the owner to review your payment",
       201,
     );
@@ -313,7 +298,14 @@ exports.getMyBookings = async (req, res) => {
       "venue.city": "text",
     })
     .search(["venue.name"])
-    .sort({ date: (r) => `${r.date} ${r.startTime}`, totalPrice: (r) => r.totalPrice, paid: (r) => r.paid }, "-date")
+    .sort(
+      {
+        date: (r) => `${r.date} ${r.startTime}`,
+        totalPrice: (r) => r.totalPrice,
+        paid: (r) => r.paid,
+      },
+      "-date",
+    )
     .paginate()
     .selectFields()
     .result();
@@ -367,7 +359,9 @@ exports.getBookingDetails = async (req, res) => {
 // sort:    date, createdAt, totalPrice   (default -date)
 // ---------------------------------------------------------------
 exports.getVenueBookings = async (req, res) => {
-  const venue = await Venue.whereUnique({ id: Number(req.params.venueId) }).first();
+  const venue = await Venue.whereUnique({
+    id: Number(req.params.venueId),
+  }).first();
   if (!venue) throw new AppError("Venue not found", 404);
   if (req.user.role !== "ADMIN" && venue.ownerId !== req.user.id) {
     throw new AppError("You are not the owner of this venue", 403);
@@ -382,11 +376,14 @@ exports.getVenueBookings = async (req, res) => {
   const { items, meta } = new ApiFeatures(rows, req.query)
     .filter({ status: "exact", date: "date", totalPrice: "number" })
     .search(["contactName", "contactPhone", "contactEmail"])
-    .sort({
-      date: (b) => `${b.date} ${b.startTime}`,
-      createdAt: (b) => b.createdAt,
-      totalPrice: (b) => b.totalPrice,
-    }, "-date")
+    .sort(
+      {
+        date: (b) => `${b.date} ${b.startTime}`,
+        createdAt: (b) => b.createdAt,
+        totalPrice: (b) => b.totalPrice,
+      },
+      "-date",
+    )
     .paginate()
     .selectFields()
     .result();
@@ -403,7 +400,9 @@ exports.updateBookingStatus = async (req, res) => {
   // already validated by updateStatusValidator
   const { status, rejectionReason } = req.body;
 
-  const booking = await Booking.whereUnique({ id: Number(req.params.id) }).first();
+  const booking = await Booking.whereUnique({
+    id: Number(req.params.id),
+  }).first();
   if (!booking) throw new AppError("Booking not found", 404);
 
   const venue = await Venue.whereUnique({ id: booking.venueId }).first();

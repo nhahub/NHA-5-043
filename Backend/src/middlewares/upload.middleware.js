@@ -1,6 +1,6 @@
 const multer = require("multer");
 
-const AppError = require("../utils/apperr");
+const AppError = require("../utils/appError");
 
 const MAX_VENUE_PHOTOS = 10;
 

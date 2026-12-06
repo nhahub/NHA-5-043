@@ -1,4 +1,4 @@
-const AppError = require("../utils/apperr");
+const AppError = require("../utils/appError");
 
 // A small in-memory limiter (one server process): at most `max` requests
 // per `windowMinutes` for each signed in user, or for each IP for guests.

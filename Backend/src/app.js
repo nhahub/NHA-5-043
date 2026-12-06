@@ -9,7 +9,7 @@ require("dotenv").config();
 
 const swaggerSpec = require("./docs/swagger");
 
-const AppError = require("./utils/apperr");
+const AppError = require("./utils/appError");
 const notFound = require("./middlewares/notFound.middleware");
 const errorHandler = require("./middlewares/errorHandler.middleware");
 const authRouter = require("./routes/auth.route");
