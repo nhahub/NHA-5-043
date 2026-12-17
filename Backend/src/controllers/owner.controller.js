@@ -156,8 +156,8 @@ exports.getOverview = async (req, res) => {
   const checkInsLeft = todayGames.filter((b) => getBookingTimes(b).start > now);
   const toReview = bookings.filter((b) => b.status === "pending");
 
-  const latest = [...bookings].sort((a, b) =>
-    String(b.createdAt).localeCompare(String(a.createdAt)),
+  const latest = [...bookings].sort(
+    (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
   )[0];
   const nextGames = confirmed
     .filter((b) => getBookingTimes(b).start > now)

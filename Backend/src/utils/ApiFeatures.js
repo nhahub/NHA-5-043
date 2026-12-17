@@ -45,6 +45,8 @@ function matches(rowValue, text, type, field) {
 }
 
 function compare(a, b) {
+  if (a instanceof Date) a = a.getTime();
+  if (b instanceof Date) b = b.getTime();
   if (typeof a === "number" && typeof b === "number") return a - b;
   return String(a).localeCompare(String(b));
 }

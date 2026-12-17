@@ -108,7 +108,7 @@ exports.getOverview = async (req, res) => {
       createdAt: owner.createdAt,
     });
   }
-  activity.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  activity.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   const recentActivity = activity.slice(0, 8);
 
   return sendSuccess(
