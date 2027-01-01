@@ -5,7 +5,7 @@ jest.mock("../../../src/utils/cloudinary", () => ({
   getOptimizedImageUrl: jest.fn((publicId) => `https://cdn/${publicId}`),
 }));
 
-const { db, resetDb } = require("../../helpers/mockDb");
+const { db, resetDb, ops } = require("../../helpers/mockDb");
 const { mockReq, mockRes, sent, nextError } = require("../../helpers/http");
 const cloud = require("../../../src/utils/cloudinary");
 const venues = require("../../../src/controllers/venue.controller");
@@ -32,7 +32,8 @@ const venue = (overrides = {}) => ({
   isActive: true,
   createdAt: "2026-12-01T00:00:00Z",
   photos: [{ id: 1, imageUrl: "https://cdn/1.jpg" }],
-  reviews: [{ rating: 4 }, { rating: 5 }],
+  rating: 4.5,
+  reviewsCount: 2,
   ...overrides,
 });
 
@@ -122,7 +123,7 @@ describe("createVenue", () => {
 
 describe("getAllVenues", () => {
   test("lists approved, active venues as rows with cover image and rating", async () => {
-    Venue.all.mockResolvedValueOnce([venue(), venue({ id: 2, name: "Padel Club", photos: [], reviews: [] })]);
+    Venue.all.mockResolvedValueOnce([venue(), venue({ id: 2, name: "Padel Club", photos: [], rating: null, reviewsCount: 0 })]);
 
     const { status, body } = await call(venues.getAllVenues, { user: undefined });
 
@@ -132,23 +133,40 @@ describe("getAllVenues", () => {
     const [first] = body.data.data.venues;
     expect(first).toMatchObject({ id: 1, imageUrl: "https://cdn/1.jpg", rating: 4.5, reviewsCount: 2 });
     expect(first).not.toHaveProperty("photos");
-    expect(first).not.toHaveProperty("reviews");
-    expect(body.data.data.venues[1]).toMatchObject({ id: 2, imageUrl: null, rating: null });
+    expect(body.data.data.venues[1]).toMatchObject({ id: 2, imageUrl: null, rating: null, reviewsCount: 0 });
     expect(body.meta).toEqual({ page: 1, limit: 10, total: 2, totalPages: 1 });
   });
 
-  test("supports filters, search and sort from the query", async () => {
-    Venue.all.mockResolvedValue([
-      venue({ id: 1, hourlyPrice: 300, facilities: ["parking", "water"] }),
-      venue({ id: 2, hourlyPrice: 150, city: "Giza", facilities: ["water"] }),
-      venue({ id: 3, hourlyPrice: 500, sportCategory: "padel", facilities: [] }),
-    ]);
-    const ids = async (query) => (await call(venues.getAllVenues, { query })).body.data.data.venues.map((v) => v.id);
+  test("asks the database for one page, newest first, with only the cover photo", async () => {
+    await call(venues.getAllVenues, { user: undefined });
 
-    expect(await ids({ sportCategory: "football", sort: "hourlyPrice" })).toEqual([2, 1]);
-    expect(await ids({ "hourlyPrice[gte]": "300", sort: "-hourlyPrice" })).toEqual([3, 1]);
-    expect(await ids({ facilities: "water", sort: "hourlyPrice" })).toEqual([2, 1]);
-    expect(await ids({ search: "giza" })).toEqual([2]);
+    expect(ops(Venue, "orderBy").map((op) => op.path)).toEqual(["createdAt.desc", "id.desc"]);
+    expect(Venue.limit).toHaveBeenCalledWith(10);
+    expect(Venue.offset).toHaveBeenCalledWith(0);
+    expect(Venue.include).toHaveBeenCalledWith("photos", expect.any(Function));
+    expect(Venue.include).not.toHaveBeenCalledWith("reviews", expect.anything());
+  });
+
+  test("passes filters, search and sort from the query to the database", async () => {
+    await call(venues.getAllVenues, {
+      query: { sportCategory: "Football", "hourlyPrice[gte]": "300", search: "giza", sort: "-rating" },
+    });
+
+    const where = ops(Venue, "where");
+    expect(where).toContainEqual({ path: "sportCategory.in", args: [["football"]] });
+    expect(where).toContainEqual({ path: "hourlyPrice.gte", args: [300] });
+    const search = ops(Venue, "where.fns").find((op) => op.path === "raw");
+    expect(search.args[0].join("?")).toBe("(? ILIKE ? OR ? ILIKE ? OR ? ILIKE ? OR ? ILIKE ?)");
+    expect(search.args).toContain("%giza%");
+    expect(ops(Venue, "orderBy")[0]).toEqual({ path: "rating.desc", args: [{ nulls: "last" }] });
+  });
+
+  test("returns an empty page without a query when a filter can match nothing", async () => {
+    const { body } = await call(venues.getAllVenues, { query: { sportCategory: "cricket" } });
+
+    expect(Venue.all).not.toHaveBeenCalled();
+    expect(body.data.data.venues).toEqual([]);
+    expect(body.meta).toEqual({ page: 1, limit: 10, total: 0, totalPages: 0 });
   });
 });
 
@@ -172,7 +190,7 @@ describe("getVenue", () => {
     const { body } = await call(venues.getVenue, { params: { id: "1" }, user: undefined });
 
     expect(body.data.data.venue).toMatchObject({ id: 1, rating: 4.5, reviewsCount: 2, photos: [{ id: 1, imageUrl: "https://cdn/1.jpg" }] });
-    expect(body.data.data.venue).not.toHaveProperty("reviews");
+    expect(Venue.include).not.toHaveBeenCalledWith("reviews", expect.anything());
   });
 
   test.each([
@@ -201,21 +219,27 @@ describe("getMyVenues", () => {
     Venue.all.mockResolvedValue([venue(), venue({ id: 2, status: "pending" })]);
 
     const all = await call(venues.getMyVenues);
-    const pending = await call(venues.getMyVenues, { query: { status: "pending" } });
+    await call(venues.getMyVenues, { query: { status: "pending", isActive: "false" } });
 
     expect(Venue.where).toHaveBeenCalledWith({ ownerId: 7 });
     expect(all.body.data.results).toBe(2);
-    expect(pending.body.data.data.venues.map((v) => v.id)).toEqual([2]);
+    expect(ops(Venue, "where")).toEqual(
+      expect.arrayContaining([
+        { path: "status.in", args: [["pending"]] },
+        { path: "isActive.eq", args: [false] },
+      ]),
+    );
   });
 });
 
 describe("getAllVenuesAdmin", () => {
   test("lists every venue and can filter by owner", async () => {
-    Venue.all.mockResolvedValue([venue(), venue({ id: 2, ownerId: 8 })]);
+    Venue.all.mockResolvedValue([venue({ id: 2, ownerId: 8 })]);
 
     const { body } = await call(venues.getAllVenuesAdmin, { user: ADMIN, query: { ownerId: "8" } });
 
     expect(Venue.where).toHaveBeenCalledWith({});
+    expect(ops(Venue, "where")).toContainEqual({ path: "ownerId.eq", args: [8] });
     expect(body.data.data.venues.map((v) => v.id)).toEqual([2]);
   });
 });

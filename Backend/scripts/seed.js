@@ -1,4 +1,5 @@
-const bcrypt = require("bcryptjs");
+const { hashPassword } = require("../src/utils/password");
+const { refreshAllVenueRatings } = require("../src/utils/rating");
 const db = require("../src/prismaClient");
 
 const { User, Venue, Booking, Review, Favorite, BlockedSlot, ContactMessage } = db.orm.public;
@@ -200,7 +201,7 @@ async function main() {
   const removed = await removeOldSeed();
   if (removed) console.log(`Removed ${removed} old seed accounts (and their data).`);
 
-  const password = await bcrypt.hash(PASSWORD, 12);
+  const password = await hashPassword(PASSWORD);
 
   const users = {};
   for (const { key, ...data } of USERS) {
@@ -248,6 +249,7 @@ async function main() {
   for (const [playerKey, venueKey, rating, comment] of REVIEWS) {
     await Review.create({ userId: users[playerKey].id, venueId: venues[venueKey].id, rating, comment });
   }
+  await refreshAllVenueRatings();
 
   for (const [playerKey, venueKey] of FAVORITES) {
     await Favorite.create({ userId: users[playerKey].id, venueId: venues[venueKey].id });

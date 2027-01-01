@@ -1,6 +1,5 @@
 const crypto = require("crypto");
 
-const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
 const AppError = require("../utils/appError");
@@ -8,9 +7,17 @@ const { sendSuccess } = require("../utils/apiResponse");
 const { sanitizeUser } = require("../utils/sanitizeUser");
 const { sendEmail } = require("../utils/sendEmail");
 const { deleteFromCloudinary } = require("../utils/cloudinary");
+const {
+  hashPassword,
+  checkPassword,
+  needsRehash,
+  DUMMY_HASH,
+} = require("../utils/password");
+const { refreshVenueRating } = require("../utils/rating");
 const db = require("../prismaClient");
 
 const User = db.orm.public.User;
+const Review = db.orm.public.Review;
 
 const REFRESH_COOKIE = "refresh_token";
 const REFRESH_DAYS = +process.env.JWT_REFRESH_EXPIRES_DAYS;
@@ -53,7 +60,7 @@ exports.signup = async (req, res, next) => {
     return next(new AppError("auth.emailExists", 409));
   }
 
-  const hashedPass = await bcrypt.hash(password, 12);
+  const hashedPass = await hashPassword(password);
 
   const user = await User.select(
     "id",
@@ -73,13 +80,12 @@ exports.signup = async (req, res, next) => {
   return sendAuthResponse(res, user, "auth.userCreated", 201);
 };
 
-const DUMMY_HASH = bcrypt.hashSync("dummy-password", 12);
-
 exports.login = async (req, res, next) => {
   const { email, password } = req.body;
   const user = await User.first({ email });
 
-  const isValid = await bcrypt.compare(
+  // Unknown emails are checked against a dummy hash, so both cases take the same time.
+  const isValid = await checkPassword(
     password,
     user ? user.password : DUMMY_HASH,
   );
@@ -95,6 +101,18 @@ exports.login = async (req, res, next) => {
         403,
       ),
     );
+  }
+
+  if (needsRehash(user.password)) {
+    // Saved with an older cost (12): save it again with the current one, so this
+    // user's next logins are faster. A failure here must not block the login.
+    try {
+      await User.whereUnique({ id: user.id }).update({
+        password: await hashPassword(password),
+      });
+    } catch (error) {
+      console.error("Could not update the password hash:", error);
+    }
   }
 
   return sendAuthResponse(res, user, "auth.loggedIn", 200);
@@ -225,7 +243,7 @@ exports.resetPassword = async (req, res, next) => {
   }
 
   await User.whereUnique({ id: user.id }).update({
-    password: await bcrypt.hash(password, 12),
+    password: await hashPassword(password),
     passwordResetCode: null,
     passwordResetToken: null,
     passwordResetExpires: null,
@@ -246,7 +264,7 @@ exports.changePassword = async (req, res, next) => {
 
   const user = req.user;
 
-  const isMatch = await bcrypt.compare(currentPassword, user.password);
+  const isMatch = await checkPassword(currentPassword, user.password);
   if (!isMatch) {
     return next(new AppError("auth.currentPasswordIncorrect", 400));
   }
@@ -255,13 +273,13 @@ exports.changePassword = async (req, res, next) => {
     return next(new AppError("auth.newPasswordsMismatch", 400));
   }
 
-  if (await bcrypt.compare(newPassword, user.password)) {
+  if (await checkPassword(newPassword, user.password)) {
     return next(
       new AppError("auth.newPasswordSameAsOld", 400),
     );
   }
 
-  const hashedPassword = await bcrypt.hash(newPassword, 12);
+  const hashedPassword = await hashPassword(newPassword);
 
   const updatedUser = await User.whereUnique({ id: user.id }).update({
     password: hashedPassword,
@@ -287,12 +305,19 @@ exports.deleteMe = async (req, res, next) => {
     return next(new AppError("auth.userNotFound", 404));
   }
 
-  const isMatch = await bcrypt.compare(currentPassword, user.password);
+  const isMatch = await checkPassword(currentPassword, user.password);
   if (!isMatch) {
     return next(new AppError("auth.currentPasswordIncorrect", 400));
   }
 
+  // The user's reviews are deleted with them, so those venues' ratings change.
+  const reviewed = await Review.where({ userId: user.id }).select("venueId").all();
+
   await User.whereUnique({ id: user.id }).delete();
+
+  for (const { venueId } of reviewed) {
+    await refreshVenueRating(venueId);
+  }
 
   if (user.profilePicturePublicId) {
     deleteFromCloudinary(user.profilePicturePublicId).catch(console.error);

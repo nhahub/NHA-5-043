@@ -1,8 +1,8 @@
 const AppError = require("../utils/appError");
 const { sendSuccess } = require("../utils/apiResponse");
-const { getRating } = require("../utils/rating");
+const { getRating, refreshVenueRating } = require("../utils/rating");
 const { getBookingTimes } = require("../utils/bookingTime");
-const ApiFeatures = require("../utils/ApiFeatures");
+const { findPage } = require("../utils/dbList");
 const db = require("../prismaClient");
 
 const Venue = db.orm.public.Venue;
@@ -10,25 +10,25 @@ const Booking = db.orm.public.Booking;
 const Review = db.orm.public.Review;
 
 exports.getVenueReviews = async (req, res) => {
-  const venue = await Venue.whereUnique({ id: Number(req.params.venueId) })
-    .include("reviews", (review) => review.include("user"))
-    .first();
+  const venueId = Number(req.params.venueId);
+  const venue = Number.isInteger(venueId) ? await Venue.whereUnique({ id: venueId }).first() : null;
   if (!venue) throw new AppError("venue.notFound", 404);
 
-  const rows = venue.reviews.map((review) => ({
+  // Only the page of reviews is read; the average and count are saved on the venue.
+  const { items, meta } = await findPage(Review.where({ venueId }), req.query, {
+    model: "Review",
+    filters: { rating: "number" },
+    sorts: ["createdAt", "rating"],
+    defaultSort: "-createdAt",
+    include: (reviews) => reviews.include("user", (user) => user.select("id", "name")),
+    map: (review) => ({
       id: review.id,
       rating: review.rating,
       comment: review.comment,
       createdAt: review.createdAt,
       user: { id: review.user.id, name: review.user.name },
-    }));
-
-  const { items, meta } = new ApiFeatures(rows, req.query)
-    .filter({ rating: "number" })
-    .sort(["createdAt", "rating"], "-createdAt")
-    .paginate()
-    .selectFields()
-    .result();
+    }),
+  });
 
   return sendSuccess(
     res,
@@ -68,6 +68,7 @@ exports.addReview = async (req, res) => {
   } else {
     review = await Review.create({ ...data, userId: req.user.id, venueId });
   }
+  await refreshVenueRating(venueId);
 
   return sendSuccess(
     res,
@@ -84,6 +85,7 @@ exports.deleteReview = async (req, res) => {
   if (!review) throw new AppError("review.notReviewed", 404);
 
   await Review.whereUnique({ id: review.id }).delete();
+  await refreshVenueRating(venueId);
 
   return sendSuccess(res, { venueId }, "review.deleted");
 };

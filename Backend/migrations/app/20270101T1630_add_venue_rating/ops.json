@@ -1,0 +1,270 @@
+[
+  {
+    "id": "dropIndex.Review.Review_venueId_idx",
+    "label": "Drop index \"Review_venueId_idx\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Review_venueId_idx",
+        "table": "Review"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Review_venueId_idx\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Review_venueId_idx\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"Review_venueId_idx\"",
+        "sql": "DROP INDEX \"public\".\"Review_venueId_idx\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Review_venueId_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Review_venueId_idx\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.Venue.Venue_status_isActive_idx",
+    "label": "Drop index \"Venue_status_isActive_idx\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Venue_status_isActive_idx",
+        "table": "Venue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Venue_status_isActive_idx\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Venue_status_isActive_idx\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"Venue_status_isActive_idx\"",
+        "sql": "DROP INDEX \"public\".\"Venue_status_isActive_idx\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Venue_status_isActive_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Venue_status_isActive_idx\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Venue.rating",
+    "label": "Add column \"rating\" to \"Venue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "rating",
+        "table": "Venue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"rating\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Venue",
+          "rating"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"rating\"",
+        "sql": "ALTER TABLE \"public\".\"Venue\" ADD COLUMN \"rating\" float8"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"rating\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Venue",
+          "rating"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Venue.reviewsCount",
+    "label": "Add column \"reviewsCount\" to \"Venue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "reviewsCount",
+        "table": "Venue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"reviewsCount\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Venue",
+          "reviewsCount"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"reviewsCount\"",
+        "sql": "ALTER TABLE \"public\".\"Venue\" ADD COLUMN \"reviewsCount\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"reviewsCount\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Venue",
+          "reviewsCount"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "backfill.Venue.rating",
+    "label": "Fill \"rating\" and \"reviewsCount\" of \"Venue\" from its reviews",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Venue"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "copy each venue's review average and count",
+        "sql": "UPDATE \"public\".\"Venue\" AS v SET \"rating\" = t.\"rating\", \"reviewsCount\" = t.\"count\"\n  FROM (SELECT \"venueId\", ROUND(AVG(\"rating\")::numeric, 1)::float8 AS \"rating\", COUNT(*)::int4 AS \"count\"\n  FROM \"public\".\"Review\" GROUP BY \"venueId\") AS t WHERE t.\"venueId\" = v.\"id\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "every venue's review count is right",
+        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM \"public\".\"Venue\" AS v LEFT JOIN (SELECT \"venueId\", ROUND(AVG(\"rating\")::numeric, 1)::float8 AS \"rating\", COUNT(*)::int4 AS \"count\"\n  FROM \"public\".\"Review\" GROUP BY \"venueId\") AS t ON t.\"venueId\" = v.\"id\"\n  WHERE v.\"reviewsCount\" <> COALESCE(t.\"count\", 0)\n) AS \"result\"",
+        "params": []
+      }
+    ]
+  },
+  {
+    "id": "index.Review.Review_venueId_createdAt_idx",
+    "label": "Create index \"Review_venueId_createdAt_idx\" on \"Review\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Review_venueId_createdAt_idx",
+        "table": "Review"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Review_venueId_createdAt_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Review_venueId_createdAt_idx\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Review_venueId_createdAt_idx\"",
+        "sql": "CREATE INDEX \"Review_venueId_createdAt_idx\" ON \"public\".\"Review\" (\"venueId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Review_venueId_createdAt_idx\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Review_venueId_createdAt_idx\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Venue.Venue_status_isActive_createdAt_idx",
+    "label": "Create index \"Venue_status_isActive_createdAt_idx\" on \"Venue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Venue_status_isActive_createdAt_idx",
+        "table": "Venue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Venue_status_isActive_createdAt_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Venue_status_isActive_createdAt_idx\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Venue_status_isActive_createdAt_idx\"",
+        "sql": "CREATE INDEX \"Venue_status_isActive_createdAt_idx\" ON \"public\".\"Venue\" (\"status\", \"isActive\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Venue_status_isActive_createdAt_idx\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Venue_status_isActive_createdAt_idx\""
+        ]
+      }
+    ]
+  }
+]

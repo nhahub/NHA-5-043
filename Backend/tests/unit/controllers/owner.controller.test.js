@@ -450,7 +450,7 @@ describe("getEarnings", () => {
 describe("listVenues", () => {
   beforeEach(() => {
     Venue.all.mockResolvedValue([
-      venue({ id: 1, createdAt: "2026-12-04", reviews: [{ rating: 4 }] }),
+      venue({ id: 1, createdAt: "2026-12-04", rating: 4, reviewsCount: 1 }),
       venue({ id: 2, isActive: false, city: "Giza", createdAt: "2026-12-03" }),
       venue({ id: 3, status: "pending", photos: [], createdAt: "2026-12-02" }),
       venue({ id: 4, status: "rejected", rejectionReason: "Bad photos", createdAt: "2026-12-01" }),

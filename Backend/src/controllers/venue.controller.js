@@ -1,6 +1,6 @@
 const AppError = require("../utils/appError");
 const { sendSuccess } = require("../utils/apiResponse");
-const ApiFeatures = require("../utils/ApiFeatures");
+const { findPage } = require("../utils/dbList");
 const { getRating } = require("../utils/rating");
 const db = require("../prismaClient");
 
@@ -12,17 +12,17 @@ const {
 
 const Venue = db.orm.public.Venue;
 
-const loadVenues = (filter) =>
-  Venue.where(filter)
-    .include("photos", (photo) => photo.select("id", "imageUrl"))
-    .include("reviews", (review) => review.select("rating"))
-    .all();
+// Only the first photo is needed: it is the card's picture.
+const withCoverPhoto = (venues) =>
+  venues.include("photos", (photo) =>
+    photo.select("id", "imageUrl").orderBy((p) => p.id.asc()).limit(1),
+  );
 
 const venueRow = (venue) => {
-  const { photos, reviews, ...fields } = venue;
+  const { photos, ...fields } = venue;
   return {
     ...fields,
-    imageUrl: photos[0] ? photos[0].imageUrl : null,
+    imageUrl: photos && photos[0] ? photos[0].imageUrl : null,
     ...getRating(venue),
   };
 };
@@ -48,14 +48,17 @@ const VENUE_SORTS = [
   "createdAt",
 ];
 
-const sendVenueList = (req, res, venues, extraFilters = {}) => {
-  const { items, meta } = new ApiFeatures(venues.map(venueRow), req.query)
-    .filter({ ...VENUE_FILTERS, ...extraFilters })
-    .search(VENUE_SEARCH)
-    .sort(VENUE_SORTS, "-createdAt")
-    .paginate()
-    .selectFields()
-    .result();
+// Filtering, search, sort and paging all happen in the database (utils/dbList.js).
+const sendVenueList = async (req, res, filter, extraFilters = {}) => {
+  const { items, meta } = await findPage(Venue.where(filter), req.query, {
+    model: "Venue",
+    filters: { ...VENUE_FILTERS, ...extraFilters },
+    search: VENUE_SEARCH,
+    sorts: VENUE_SORTS,
+    defaultSort: "-createdAt",
+    include: withCoverPhoto,
+    map: venueRow,
+  });
 
   return sendSuccess(
     res,
@@ -160,8 +163,7 @@ exports.createVenue = async (req, res, next) => {
 };
 
 exports.getAllVenues = async (req, res, next) => {
-  const venues = await loadVenues({ status: "approved", isActive: true });
-  return sendVenueList(req, res, venues);
+  return sendVenueList(req, res, { status: "approved", isActive: true });
 };
 
 exports.getVenue = async (req, res, next) => {
@@ -173,7 +175,6 @@ exports.getVenue = async (req, res, next) => {
 
   const venue = await Venue.whereUnique({ id })
     .include("photos", (photo) => photo.select("id", "imageUrl"))
-    .include("reviews", (review) => review.select("rating"))
     .first();
 
   if (!venue) {
@@ -188,18 +189,16 @@ exports.getVenue = async (req, res, next) => {
     return next(new AppError("venue.notFoundById", 404));
   }
 
-  const { reviews, ...details } = venue;
   return sendSuccess(
     res,
-    { data: { venue: { ...details, ...getRating(venue) } } },
+    { data: { venue: { ...venue, ...getRating(venue) } } },
     "common.dataRetrieved",
     200,
   );
 };
 
 exports.getMyVenues = async (req, res, next) => {
-  const venues = await loadVenues({ ownerId: req.user.id });
-  return sendVenueList(req, res, venues, {
+  return sendVenueList(req, res, { ownerId: req.user.id }, {
     status: "exact",
     isActive: "boolean",
   });
@@ -244,8 +243,7 @@ exports.deleteVenue = async (req, res, next) => {
 };
 
 exports.getAllVenuesAdmin = async (req, res, next) => {
-  const venues = await loadVenues({});
-  return sendVenueList(req, res, venues, {
+  return sendVenueList(req, res, {}, {
     status: "exact",
     isActive: "boolean",
     ownerId: "number",

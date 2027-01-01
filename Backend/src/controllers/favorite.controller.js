@@ -28,7 +28,7 @@ function isVisible(venue) {
 
 exports.getMyFavorites = async (req, res) => {
   const favorites = await Favorite.where({ userId: req.user.id })
-    .include("venue", (venue) => venue.include("photos").include("reviews"))
+    .include("venue", (venue) => venue.include("photos"))
     .orderBy((f) => f.createdAt.desc())
     .all();
 

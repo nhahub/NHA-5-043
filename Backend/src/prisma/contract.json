@@ -1092,10 +1092,24 @@
                   }
                 }
               },
+              "rating": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
               "rejectionReason": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "reviewsCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
@@ -1296,8 +1310,14 @@
                 "pitchSize": {
                   "column": "pitchSize"
                 },
+                "rating": {
+                  "column": "rating"
+                },
                 "rejectionReason": {
                   "column": "rejectionReason"
+                },
+                "reviewsCount": {
+                  "column": "reviewsCount"
                 },
                 "sportCategory": {
                   "column": "sportCategory"
@@ -2068,7 +2088,7 @@
                 },
                 {
                   "index": {
-                    "name": "Review_venueId_idx"
+                    "name": "Review_venueId_createdAt_idx"
                   },
                   "onDelete": "cascade",
                   "onUpdate": "cascade",
@@ -2099,9 +2119,10 @@
                 },
                 {
                   "columns": [
-                    "venueId"
+                    "venueId",
+                    "createdAt"
                   ],
-                  "name": "Review_venueId_idx",
+                  "name": "Review_venueId_createdAt_idx",
                   "unique": false
                 }
               ],
@@ -2399,10 +2420,24 @@
                     "plane": "storage"
                   }
                 },
+                "rating": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
                 "rejectionReason": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
+                },
+                "reviewsCount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
                 },
                 "sportCategory": {
                   "codecId": "pg/enum@1",
@@ -2506,9 +2541,10 @@
                 {
                   "columns": [
                     "status",
-                    "isActive"
+                    "isActive",
+                    "createdAt"
                   ],
-                  "name": "Venue_status_isActive_idx",
+                  "name": "Venue_status_isActive_createdAt_idx",
                   "unique": false
                 }
               ],
@@ -2674,7 +2710,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "e9118cfa5f5e3237a48f2863ca985e891cc48ddad57f8786ae9a5c768cadaca6"
+    "storageHash": "e4d6fbe675e3b43880729ef6bf66aecafe327c1ccc5e956d4d99f5535f145610"
   },
   "execution": {
     "executionHash": "938cf3fa6957485b2ef7cead6af585240af33f6b89329845a030b9ed55a1669b",

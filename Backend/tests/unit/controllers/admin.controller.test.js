@@ -337,7 +337,8 @@ describe("getVenueForReview", () => {
       id: 1,
       name: "Cairo Arena",
       photos: [{ id: 1, imageUrl: "https://cdn/1.jpg" }],
-      reviews: [{ rating: 5 }, { rating: 4 }],
+      rating: 4.5,
+      reviewsCount: 2,
       owner: user(2, "OWNER", "2026-11-05"),
     });
 
@@ -350,7 +351,7 @@ describe("getVenueForReview", () => {
       photos: [{ id: 1, imageUrl: "https://cdn/1.jpg" }],
       owner: { id: 2, accountCode: "O-0002", status: "active" },
     });
-    expect(body.data.venue).not.toHaveProperty("reviews");
+    expect(Venue.include).not.toHaveBeenCalledWith("reviews", expect.anything());
   });
 });
 

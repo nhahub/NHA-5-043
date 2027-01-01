@@ -21,7 +21,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'e9118cfa5f5e3237a48f2863ca985e891cc48ddad57f8786ae9a5c768cadaca6'>;
+  StorageHashBase<'e4d6fbe675e3b43880729ef6bf66aecafe327c1ccc5e956d4d99f5535f145610'>;
 export type ExecutionHash =
   ExecutionHashBase<'938cf3fa6957485b2ef7cead6af585240af33f6b89329845a030b9ed55a1669b'>;
 export type ProfileHash =
@@ -331,7 +331,9 @@ export type FieldOutputTypes = {
       readonly ownerId: CodecTypes['pg/int4@1']['output'];
       readonly pitchSize:
         'five_a_side' | 'six_a_side' | 'seven_a_side' | 'nine_a_side' | 'eleven_a_side';
+      readonly rating: CodecTypes['pg/float8@1']['output'] | null;
       readonly rejectionReason: CodecTypes['pg/text@1']['output'] | null;
+      readonly reviewsCount: CodecTypes['pg/int4@1']['output'];
       readonly sportCategory:
         'football' | 'padel' | 'basketball' | 'tennis' | 'squash' | 'volleyball';
       readonly status: 'pending' | 'approved' | 'rejected';
@@ -443,7 +445,9 @@ export type FieldInputTypes = {
       readonly ownerId: CodecTypes['pg/int4@1']['input'];
       readonly pitchSize:
         'five_a_side' | 'six_a_side' | 'seven_a_side' | 'nine_a_side' | 'eleven_a_side';
+      readonly rating: CodecTypes['pg/float8@1']['input'] | null;
       readonly rejectionReason: CodecTypes['pg/text@1']['input'] | null;
+      readonly reviewsCount: CodecTypes['pg/int4@1']['input'];
       readonly sportCategory:
         'football' | 'padel' | 'basketball' | 'tennis' | 'squash' | 'volleyball';
       readonly status: 'pending' | 'approved' | 'rejected';
@@ -555,7 +559,9 @@ export type StorageColumnTypes = {
       readonly ownerId: CodecTypes['pg/int4@1']['output'];
       readonly pitchSize:
         'five_a_side' | 'six_a_side' | 'seven_a_side' | 'nine_a_side' | 'eleven_a_side';
+      readonly rating: CodecTypes['pg/float8@1']['output'] | null;
       readonly rejectionReason: CodecTypes['pg/text@1']['output'] | null;
+      readonly reviewsCount: CodecTypes['pg/int4@1']['output'];
       readonly sportCategory:
         'football' | 'padel' | 'basketball' | 'tennis' | 'squash' | 'volleyball';
       readonly status: 'pending' | 'approved' | 'rejected';
@@ -667,7 +673,9 @@ export type StorageColumnInputTypes = {
       readonly ownerId: CodecTypes['pg/int4@1']['input'];
       readonly pitchSize:
         'five_a_side' | 'six_a_side' | 'seven_a_side' | 'nine_a_side' | 'eleven_a_side';
+      readonly rating: CodecTypes['pg/float8@1']['input'] | null;
       readonly rejectionReason: CodecTypes['pg/text@1']['input'] | null;
+      readonly reviewsCount: CodecTypes['pg/int4@1']['input'];
       readonly sportCategory:
         'football' | 'padel' | 'basketball' | 'tennis' | 'squash' | 'volleyball';
       readonly status: 'pending' | 'approved' | 'rejected';
@@ -797,7 +805,9 @@ export namespace Models {
     openingTime: CodecTypes['pg/text@1']['output'];
     ownerId: CodecTypes['pg/int4@1']['output'];
     pitchSize: 'five_a_side' | 'six_a_side' | 'seven_a_side' | 'nine_a_side' | 'eleven_a_side';
+    rating: CodecTypes['pg/float8@1']['output'] | null;
     rejectionReason: CodecTypes['pg/text@1']['output'] | null;
+    reviewsCount: CodecTypes['pg/int4@1']['output'];
     sportCategory: 'football' | 'padel' | 'basketball' | 'tennis' | 'squash' | 'volleyball';
     status: 'pending' | 'approved' | 'rejected';
     streetAddress: CodecTypes['pg/text@1']['output'];
@@ -1333,8 +1343,8 @@ type ContractBase = Omit<
                   readonly unique: true;
                 },
                 {
-                  readonly name: 'Review_venueId_idx';
-                  readonly columns: readonly ['venueId'];
+                  readonly name: 'Review_venueId_createdAt_idx';
+                  readonly columns: readonly ['venueId', 'createdAt'];
                   readonly unique: false;
                 },
               ];
@@ -1633,10 +1643,26 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly typeName: 'PitchSize' };
                   readonly many: false;
                 };
+                readonly rating: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly rejectionReason: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly reviewsCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
                   readonly many: false;
                 };
                 readonly sportCategory: {
@@ -1692,8 +1718,8 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'Venue_status_isActive_idx';
-                  readonly columns: readonly ['status', 'isActive'];
+                  readonly name: 'Venue_status_isActive_createdAt_idx';
+                  readonly columns: readonly ['status', 'isActive', 'createdAt'];
                   readonly unique: false;
                 },
               ];
@@ -2505,9 +2531,17 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly typeName: 'PitchSize' };
                 };
               };
+              readonly rating: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
               readonly rejectionReason: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly reviewsCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly sportCategory: {
                 readonly nullable: false;
@@ -2634,7 +2668,9 @@ type ContractBase = Omit<
                 readonly openingTime: { readonly column: 'openingTime' };
                 readonly ownerId: { readonly column: 'ownerId' };
                 readonly pitchSize: { readonly column: 'pitchSize' };
+                readonly rating: { readonly column: 'rating' };
                 readonly rejectionReason: { readonly column: 'rejectionReason' };
+                readonly reviewsCount: { readonly column: 'reviewsCount' };
                 readonly sportCategory: { readonly column: 'sportCategory' };
                 readonly status: { readonly column: 'status' };
                 readonly streetAddress: { readonly column: 'streetAddress' };

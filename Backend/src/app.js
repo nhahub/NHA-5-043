@@ -3,6 +3,7 @@ const fs = require("fs");
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
+const compression = require("compression");
 const cookieParser = require("cookie-parser");
 const swaggerUi = require("swagger-ui-express");
 require("dotenv").config();
@@ -81,6 +82,10 @@ const corsOptions = {
 // Reads the language (?lng=, "lang" cookie, Accept-Language) and gives every
 // request req.t() and req.language. It comes first so even CORS errors are translated.
 app.use(i18nMiddleware);
+
+// Sends JSON compressed (brotli or gzip, whichever the browser accepts) when it is
+// over 1 KB. A page of venues shrinks to a small part of its size.
+app.use(compression());
 
 app.use(cors(corsOptions));
 

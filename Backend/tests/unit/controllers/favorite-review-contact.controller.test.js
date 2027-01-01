@@ -4,7 +4,7 @@ jest.mock("../../../src/utils/sendEmail", () => ({
   sendContactNotification: jest.fn(() => Promise.resolve(null)),
 }));
 
-const { db, resetDb } = require("../../helpers/mockDb");
+const { db, resetDb, ops, rawCalls } = require("../../helpers/mockDb");
 const { mockReq, mockRes, sent } = require("../../helpers/http");
 const { freezeTime } = require("../../helpers/time");
 const { sendContactNotification } = require("../../../src/utils/sendEmail");
@@ -36,7 +36,8 @@ const venue = (overrides = {}) => ({
   isActive: true,
   openingTime: "08:00",
   photos: [{ imageUrl: "https://cdn/1.jpg" }],
-  reviews: [{ rating: 4 }, { rating: 5 }],
+  rating: 4.5,
+  reviewsCount: 2,
   ...overrides,
 });
 
@@ -44,7 +45,7 @@ describe("favorite controller", () => {
   describe("getMyFavorites", () => {
     const favoritesList = [
       { createdAt: "2026-12-10T00:00:00Z", venue: venue() },
-      { createdAt: "2026-12-12T00:00:00Z", venue: venue({ id: 2, name: "Padel Club", sportCategory: "padel", photos: [], reviews: [] }) },
+      { createdAt: "2026-12-12T00:00:00Z", venue: venue({ id: 2, name: "Padel Club", sportCategory: "padel", photos: [], rating: null, reviewsCount: 0 }) },
       { createdAt: "2026-12-11T00:00:00Z", venue: venue({ id: 3, name: "Paused", isActive: false }) },
       { createdAt: "2026-12-13T00:00:00Z", venue: venue({ id: 4, name: "Pending", status: "pending" }) },
     ];
@@ -158,18 +159,18 @@ describe("review controller", () => {
       });
     });
 
-    test("lists reviews with the venue rating, newest first", async () => {
-      Venue.first.mockResolvedValueOnce(
-        venue({
-          reviews: [
-            { id: 1, rating: 5, comment: "Great", createdAt: "2026-12-01", user: { id: 5, name: "Omar", email: "x" } },
-            { id: 2, rating: 3, comment: null, createdAt: "2026-12-05", user: { id: 6, name: "Ali", email: "y" } },
-          ],
-        }),
-      );
+    test("lists one page of reviews, newest first, with the venue's saved rating", async () => {
+      Venue.first.mockResolvedValueOnce(venue({ rating: 4, reviewsCount: 2 }));
+      Review.all.mockResolvedValueOnce([
+        { id: 2, rating: 3, comment: null, createdAt: "2026-12-05", user: { id: 6, name: "Ali" } },
+        { id: 1, rating: 5, comment: "Great", createdAt: "2026-12-01", user: { id: 5, name: "Omar" } },
+      ]);
 
       const { body } = await call(reviews.getVenueReviews, { params: { venueId: "1" } });
 
+      expect(Review.where).toHaveBeenCalledWith({ venueId: 1 });
+      expect(ops(Review, "orderBy").map((op) => op.path)).toEqual(["createdAt.desc", "id.desc"]);
+      expect(Review.limit).toHaveBeenCalledWith(10);
       expect(body.data.rating).toBe(4);
       expect(body.data.reviewsCount).toBe(2);
       expect(body.data.reviews).toEqual([
@@ -179,19 +180,19 @@ describe("review controller", () => {
       expect(body.meta.total).toBe(2);
     });
 
-    test("filters by rating", async () => {
-      Venue.first.mockResolvedValueOnce(
-        venue({
-          reviews: [
-            { id: 1, rating: 5, createdAt: "2026-12-01", user: { id: 5, name: "Omar" } },
-            { id: 2, rating: 3, createdAt: "2026-12-05", user: { id: 6, name: "Ali" } },
-          ],
-        }),
-      );
+    test("filters by rating in the database", async () => {
+      Venue.first.mockResolvedValueOnce(venue());
 
-      const { body } = await call(reviews.getVenueReviews, { params: { venueId: "1" }, query: { rating: "5" } });
+      await call(reviews.getVenueReviews, { params: { venueId: "1" }, query: { rating: "5" } });
 
-      expect(body.data.reviews.map((r) => r.id)).toEqual([1]);
+      expect(ops(Review, "where")).toContainEqual({ path: "rating.eq", args: [5] });
+    });
+
+    test("404s for a venue id that is not a number", async () => {
+      await expect(call(reviews.getVenueReviews, { params: { venueId: "abc" } })).rejects.toMatchObject({
+        statusCode: 404,
+      });
+      expect(Venue.first).not.toHaveBeenCalled();
     });
   });
 
@@ -221,6 +222,8 @@ describe("review controller", () => {
       const { status, body } = await call(reviews.addReview, req);
 
       expect(Review.create).toHaveBeenCalledWith({ rating: 4, comment: "Nice", userId: 5, venueId: 1 });
+      expect(rawCalls()).toEqual([expect.objectContaining({ values: [1, 1, 1] })]);
+      expect(rawCalls()[0].sql).toMatch(/^UPDATE "Venue" SET "rating" = \(SELECT ROUND\(AVG/);
       expect(status).toBe(201);
       expect(body.message).toBe("review added");
     });
@@ -235,6 +238,7 @@ describe("review controller", () => {
       expect(Review.whereUnique).toHaveBeenCalledWith({ id: 9 });
       expect(Review.update).toHaveBeenCalledWith({ rating: 2, comment: null });
       expect(Review.create).not.toHaveBeenCalled();
+      expect(rawCalls()).toHaveLength(1);
       expect(status).toBe(200);
       expect(body.message).toBe("review updated");
     });
@@ -255,6 +259,7 @@ describe("review controller", () => {
 
       expect(Review.where).toHaveBeenCalledWith({ userId: 5, venueId: 1 });
       expect(Review.delete).toHaveBeenCalled();
+      expect(rawCalls()).toEqual([expect.objectContaining({ values: [1, 1, 1] })]);
       expect(body).toMatchObject({ message: "review deleted", data: { venueId: 1 } });
     });
   });

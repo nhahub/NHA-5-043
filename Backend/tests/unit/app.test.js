@@ -257,3 +257,39 @@ describe("translated validation errors and success messages", () => {
     expect(res.body.error).toEqual({ code: "common.routeNotFound", message: "المسار غير موجود: /api/v1/nothing-here" });
   });
 });
+
+describe("compression", () => {
+  test("a large JSON response is sent compressed when the client accepts it", async () => {
+    Venue.all.mockResolvedValueOnce(
+      Array.from({ length: 10 }, (_, i) => ({ id: i + 1, name: `Venue ${i}`, description: "A floodlit pitch ".repeat(10), photos: [] })),
+    );
+    Venue.aggregate.mockResolvedValueOnce({ total: 10 });
+
+    const res = await request(app).get("/api/v1/venues").set("Accept-Encoding", "gzip");
+
+    expect(res.status).toBe(200);
+    expect(res.headers["content-encoding"]).toBe("gzip");
+    expect(res.body.data.data.venues).toHaveLength(10);
+  });
+
+  test("a small response is sent as is", async () => {
+    const res = await request(app).get("/api/v1/health").set("Accept-Encoding", "gzip");
+    expect(res.headers["content-encoding"]).toBeUndefined();
+  });
+});
+
+describe("login rate limit", () => {
+  // Runs last in this file: the limiter keeps its counts for the life of the app.
+  test("after 10 failed logins for one email from one IP, the 11th is a 429", async () => {
+    const tryLogin = () => request(app).post("/api/v1/auth/login").send({ email: "victim@el3abha.test", password: "wrong" });
+
+    for (let i = 0; i < 10; i++) expect((await tryLogin()).status).toBe(401);
+    const blocked = await tryLogin();
+
+    expect(blocked.status).toBe(429);
+    expect(Number(blocked.headers["retry-after"])).toBeGreaterThan(14 * 60);
+    // Another account from the same IP can still try.
+    const other = await request(app).post("/api/v1/auth/login").send({ email: "other@el3abha.test", password: "wrong" });
+    expect(other.status).toBe(401);
+  });
+});

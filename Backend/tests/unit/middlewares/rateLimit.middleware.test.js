@@ -69,3 +69,39 @@ test("limiters do not share counts", () => {
 
   expect(hit(second).error).toBeUndefined();
 });
+
+describe("onlyFailures (used for login)", () => {
+  // A response double that can report when it finished, like Express's.
+  const finishingRes = (statusCode) => {
+    const res = mockRes();
+    res.on = jest.fn((event, listener) => {
+      if (event === "finish") res.finish = () => listener();
+    });
+    res.statusCode = statusCode;
+    return res;
+  };
+  const attempt = (limiter, statusCode, req = mockReq({ ip: "1.1.1.1" })) => {
+    const res = finishingRes(statusCode);
+    const result = hit(limiter, req, res);
+    if (!result.error) res.finish();
+    return result.error;
+  };
+
+  test("counts only requests that end with an error status", () => {
+    const limiter = rateLimit({ max: 2, windowMinutes: 15, onlyFailures: true });
+
+    for (let i = 0; i < 5; i++) expect(attempt(limiter, 200)).toBeUndefined();
+    expect(attempt(limiter, 401)).toBeUndefined();
+    expect(attempt(limiter, 400)).toBeUndefined();
+    expect(attempt(limiter, 200)).toMatchObject({ statusCode: 429 });
+  });
+
+  test("a custom key decides who is counted together", () => {
+    const limiter = rateLimit({ max: 1, windowMinutes: 15, onlyFailures: true, key: (req) => req.body.email });
+
+    attempt(limiter, 401, mockReq({ ip: "1.1.1.1", body: { email: "a@x.com" } }));
+
+    expect(attempt(limiter, 401, mockReq({ ip: "1.1.1.1", body: { email: "b@x.com" } }))).toBeUndefined();
+    expect(attempt(limiter, 401, mockReq({ ip: "2.2.2.2", body: { email: "a@x.com" } }))).toMatchObject({ statusCode: 429 });
+  });
+});

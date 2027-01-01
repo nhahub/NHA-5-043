@@ -75,12 +75,17 @@ model Venue {
     isActive        Boolean     @default(true)
     rejectionReason String?
 
+    // Kept up to date whenever a review is added, changed or deleted (utils/rating.js),
+    // so venue lists can filter and sort by rating without loading every review.
+    rating       Float?
+    reviewsCount Int    @default(0)
+
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
     @@index([ownerId])
     @@index([city, neighborhood])
-    @@index([status, isActive])
+    @@index([status, isActive, createdAt])
 }
 
 model VenuePhoto {
@@ -203,7 +208,7 @@ model Review {
     updatedAt DateTime @updatedAt
 
     @@unique([userId, venueId])
-    @@index([venueId])
+    @@index([venueId, createdAt])
 }
 
 model BlockedSlot {

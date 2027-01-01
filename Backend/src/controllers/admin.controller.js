@@ -269,11 +269,10 @@ exports.getVenueForReview = async (req, res) => {
   const venue = await Venue.whereUnique({ id: Number(req.params.id) })
     .include("photos", (photo) => photo.select("id", "imageUrl"))
     .include("owner", (owner) => owner.select(...USER_FIELDS))
-    .include("reviews", (review) => review.select("rating"))
     .first();
   if (!venue) throw new AppError("venue.notFound", 404);
 
-  const { reviews, owner, ...details } = venue;
+  const { owner, ...details } = venue;
 
   return sendSuccess(
     res,

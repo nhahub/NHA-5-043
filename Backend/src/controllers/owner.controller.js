@@ -36,7 +36,6 @@ const MAX_PHOTOS = 10;
 async function getMyVenues(ownerId) {
   return Venue.where({ ownerId })
     .include("photos", (photo) => photo.select("id", "imageUrl"))
-    .include("reviews", (review) => review.select("rating"))
     .orderBy((v) => v.createdAt.desc())
     .all();
 }

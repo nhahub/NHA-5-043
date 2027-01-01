@@ -1,5 +1,5 @@
 jest.mock("../../../src/prismaClient", () => require("../../helpers/mockDb").db);
-jest.mock("bcryptjs", () => require("../../helpers/fakeBcrypt"));
+jest.mock("bcrypt", () => require("../../helpers/fakeBcrypt"));
 jest.mock("../../../src/utils/sendEmail", () => ({
   sendEmail: jest.fn(),
   sendContactNotification: jest.fn(),
@@ -12,15 +12,15 @@ jest.mock("../../../src/utils/cloudinary", () => ({
 
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
-const bcrypt = require("bcryptjs");
+const bcrypt = require("bcrypt");
 
-const { db, resetDb, ops } = require("../../helpers/mockDb");
+const { db, resetDb, ops, rawCalls } = require("../../helpers/mockDb");
 const { mockReq, mockRes, sent, nextError } = require("../../helpers/http");
 const { sendEmail } = require("../../../src/utils/sendEmail");
 const { deleteFromCloudinary } = require("../../../src/utils/cloudinary");
 const auth = require("../../../src/controllers/auth.controller");
 
-const { User } = db.orm.public;
+const { User, Review } = db.orm.public;
 const sha256 = (text) => crypto.createHash("sha256").update(text).digest("hex");
 
 const REFRESH_OPTIONS = {
@@ -80,7 +80,7 @@ describe("signup", () => {
 
     await auth.signup(mockReq({ body }), res, jest.fn());
 
-    expect(bcrypt.hash).toHaveBeenCalledWith("secret123", 12);
+    expect(bcrypt.hash).toHaveBeenCalledWith("secret123", 10);
     expect(User.create).toHaveBeenCalledWith({ ...body, password: "hashed:secret123" });
     const response = expectAuthResponse(res, 201, "User created successfully");
     expect(response.data.user).toMatchObject({ id: 5, name: "Omar", role: "PLAYER" });
@@ -126,6 +126,31 @@ describe("login", () => {
 
     await auth.login(mockReq({ body }), res, jest.fn());
 
+    expectAuthResponse(res, 200, "User logged in successfully");
+    expect(User.update).not.toHaveBeenCalled(); // the hash already has the current cost
+  });
+
+  test("saves an old-cost hash again with the current cost", async () => {
+    User.first.mockResolvedValueOnce(storedUser());
+    bcrypt.getRounds.mockReturnValueOnce(12);
+    const res = mockRes();
+
+    await auth.login(mockReq({ body }), res, jest.fn());
+
+    expect(bcrypt.hash).toHaveBeenCalledWith("secret123", 10);
+    expect(User.update).toHaveBeenCalledWith({ password: "hashed:secret123" });
+    expectAuthResponse(res, 200, "User logged in successfully");
+  });
+
+  test("still logs the user in when saving the new hash fails", async () => {
+    User.first.mockResolvedValueOnce(storedUser());
+    bcrypt.getRounds.mockReturnValueOnce(12);
+    User.update.mockRejectedValueOnce(new Error("db down"));
+    const res = mockRes();
+
+    await auth.login(mockReq({ body }), res, jest.fn());
+
+    expect(console.error).toHaveBeenCalled();
     expectAuthResponse(res, 200, "User logged in successfully");
   });
 });
@@ -415,6 +440,18 @@ describe("deleteMe", () => {
     expect(User.delete).toHaveBeenCalled();
     expect(deleteFromCloudinary).toHaveBeenCalledWith("profile_pictures/5");
     expect(res.status).toHaveBeenCalledWith(204);
+  });
+
+  test("updates the rating of every venue the user had reviewed", async () => {
+    User.first.mockResolvedValueOnce(storedUser());
+    Review.all.mockResolvedValueOnce([{ venueId: 3 }, { venueId: 8 }]);
+
+    await run();
+
+    expect(Review.where).toHaveBeenCalledWith({ userId: 5 });
+    // Read before the user (and with them their reviews) is deleted.
+    expect(Review.all.mock.invocationCallOrder[0]).toBeLessThan(User.delete.mock.invocationCallOrder[0]);
+    expect(rawCalls().map((plan) => plan.values)).toEqual([[3, 3, 3], [8, 8, 8]]);
   });
 
   test("still deletes the account when removing the picture fails", async () => {

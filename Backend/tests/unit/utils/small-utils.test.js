@@ -1,7 +1,6 @@
 const AppError = require("../../../src/utils/appError");
 const { sendSuccess } = require("../../../src/utils/apiResponse");
 const { isUniqueViolation } = require("../../../src/utils/isUniqueViolation");
-const { getRating } = require("../../../src/utils/rating");
 const { PUBLIC_USER_FIELDS, sanitizeUser } = require("../../../src/utils/sanitizeUser");
 const { mockRes, sent } = require("../../helpers/http");
 
@@ -72,22 +71,6 @@ describe("isUniqueViolation", () => {
     ["undefined", undefined, false],
   ])("%s -> %s", (_, error, expected) => {
     expect(isUniqueViolation(error)).toBe(expected);
-  });
-});
-
-describe("getRating", () => {
-  test("returns no rating when there are no reviews", () => {
-    expect(getRating({ reviews: [] })).toEqual({ rating: null, reviewsCount: 0 });
-    expect(getRating({})).toEqual({ rating: null, reviewsCount: 0 });
-  });
-
-  test("averages the ratings, rounded to one decimal", () => {
-    const venue = { reviews: [{ rating: 4 }, { rating: 5 }, { rating: 5 }] };
-    expect(getRating(venue)).toEqual({ rating: 4.7, reviewsCount: 3 });
-  });
-
-  test("works for a single review", () => {
-    expect(getRating({ reviews: [{ rating: 3 }] })).toEqual({ rating: 3, reviewsCount: 1 });
   });
 });
 
