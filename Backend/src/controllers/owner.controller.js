@@ -46,7 +46,7 @@ async function getMyVenue(req, id) {
     .include("photos", (photo) => photo.select("id", "imageUrl", "publicId"))
     .first();
   if (!venue || venue.ownerId !== req.user.id) {
-    throw new AppError("Venue not found", 404);
+    throw new AppError("venue.notFound", 404);
   }
   return venue;
 }
@@ -194,7 +194,7 @@ exports.getOverview = async (req, res) => {
       latestBooking: latest ? bookingRow(latest) : null,
       nextGames,
     },
-    "overview fetched",
+    "common.overviewFetched",
   );
 };
 
@@ -237,7 +237,7 @@ exports.listBookings = async (req, res) => {
   return sendSuccess(
     res,
     { from, to, venues, counts, bookings: items },
-    "bookings fetched",
+    "common.bookingsFetched",
     200,
     meta,
   );
@@ -314,7 +314,7 @@ exports.getAvailability = async (req, res) => {
       counts,
       days,
     },
-    "availability fetched",
+    "owner.availabilityFetched",
   );
 };
 
@@ -332,8 +332,9 @@ exports.createBlock = async (req, res) => {
   );
   if (clash) {
     throw new AppError(
-      `Booking #${clash.id} (${clash.startTime}) is inside this time. Pick another time to block.`,
+      "owner.bookingClash",
       409,
+      { id: clash.id, startTime: clash.startTime },
     );
   }
 
@@ -345,7 +346,7 @@ exports.createBlock = async (req, res) => {
     reason,
   });
 
-  return sendSuccess(res, { block }, "time blocked", 201);
+  return sendSuccess(res, { block }, "owner.timeBlocked", 201);
 };
 
 exports.deleteBlock = async (req, res) => {
@@ -353,12 +354,12 @@ exports.deleteBlock = async (req, res) => {
     .include("venue", (venue) => venue.select("id", "ownerId"))
     .first();
   if (!block || block.venue.ownerId !== req.user.id) {
-    throw new AppError("Block not found", 404);
+    throw new AppError("owner.blockNotFound", 404);
   }
 
   await BlockedSlot.whereUnique({ id: block.id }).delete();
 
-  return sendSuccess(res, null, "block removed");
+  return sendSuccess(res, null, "owner.blockRemoved");
 };
 
 exports.getEarnings = async (req, res) => {
@@ -434,7 +435,7 @@ exports.getEarnings = async (req, res) => {
       })),
       transactions: items,
     },
-    "earnings fetched",
+    "owner.earningsFetched",
     200,
     meta,
   );
@@ -490,7 +491,7 @@ exports.listVenues = async (req, res) => {
     .selectFields()
     .result();
 
-  return sendSuccess(res, { counts, venues: items }, "venues fetched", 200, meta);
+  return sendSuccess(res, { counts, venues: items }, "common.venuesFetched", 200, meta);
 };
 
 exports.getVenue = async (req, res) => {
@@ -500,7 +501,7 @@ exports.getVenue = async (req, res) => {
   return sendSuccess(
     res,
     { venue: { ...venue, photos, status: listingStatus(venue) } },
-    "venue fetched",
+    "common.venueFetched",
   );
 };
 
@@ -520,12 +521,12 @@ exports.updateVenue = async (req, res) => {
     if (req.body[field] !== undefined) changes[field] = req.body[field];
   }
   if (Object.keys(changes).length === 0) {
-    throw new AppError("Send at least one field to update", 400);
+    throw new AppError("owner.noChanges", 400);
   }
 
   const newVenue = { ...venue, ...changes };
   if (newVenue.openingTime === newVenue.closingTime) {
-    throw new AppError("Closing time must differ from opening time", 400);
+    throw new AppError("owner.closingSameAsOpening", 400);
   }
   if (changes.openingTime || changes.closingTime || changes.bookingDuration) {
     const upcoming = await Booking.where({ venueId: venue.id })
@@ -538,8 +539,9 @@ exports.updateVenue = async (req, res) => {
     );
     if (broken.length > 0) {
       throw new AppError(
-        `${broken.length} upcoming booking(s) don't fit the new hours. Keep the old hours until those games are played.`,
+        "owner.hoursConflict",
         409,
+        { count: broken.length },
       );
     }
   }
@@ -557,7 +559,7 @@ exports.updateVenue = async (req, res) => {
     .update(changes);
 
   const message =
-    changes.status === "pending" ? "venue updated and sent for review" : "venue updated";
+    changes.status === "pending" ? "owner.venueUpdatedForReview" : "owner.venueUpdated";
   return sendSuccess(res, { venue: { ...updated, status: listingStatus(updated) } }, message);
 };
 
@@ -565,8 +567,9 @@ exports.addPhotos = async (req, res) => {
   const venue = await getMyVenue(req, req.params.id);
   if (venue.photos.length + req.files.length > MAX_PHOTOS) {
     throw new AppError(
-      `A stadium can have ${MAX_PHOTOS} photos. You can add ${MAX_PHOTOS - venue.photos.length} more.`,
+      "owner.photoLimit",
       400,
+      { max: MAX_PHOTOS, remaining: MAX_PHOTOS - venue.photos.length },
     );
   }
 
@@ -581,19 +584,19 @@ exports.addPhotos = async (req, res) => {
     photos.push({ id: photo.id, imageUrl: photo.imageUrl });
   }
 
-  return sendSuccess(res, { photos }, "photos added", 201);
+  return sendSuccess(res, { photos }, "owner.photosAdded", 201);
 };
 
 exports.deletePhoto = async (req, res) => {
   const venue = await getMyVenue(req, req.params.id);
   const photo = venue.photos.find((p) => p.id === Number(req.params.photoId));
-  if (!photo) throw new AppError("Photo not found", 404);
+  if (!photo) throw new AppError("owner.photoNotFound", 404);
   if (venue.photos.length === 1) {
-    throw new AppError("A stadium needs at least one photo", 400);
+    throw new AppError("owner.lastPhoto", 400);
   }
 
   await VenuePhoto.whereUnique({ id: photo.id }).delete();
   deleteFromCloudinary(photo.publicId).catch(console.error);
 
-  return sendSuccess(res, null, "photo deleted");
+  return sendSuccess(res, null, "owner.photoDeleted");
 };

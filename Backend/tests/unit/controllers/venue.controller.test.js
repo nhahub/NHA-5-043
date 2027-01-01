@@ -158,8 +158,10 @@ describe("getVenue", () => {
   });
 
   test("404s for an unknown venue", async () => {
+    // The error carries the locale key; its message is the English text.
     expect((await call(venues.getVenue, { params: { id: "1" } })).error).toMatchObject({
       statusCode: 404,
+      key: "venue.notFoundById",
       message: "No venue found with that ID",
     });
   });

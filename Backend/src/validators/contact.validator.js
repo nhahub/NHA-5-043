@@ -8,34 +8,34 @@ exports.sendMessageValidator = [
   body("name")
     .trim()
     .notEmpty()
-    .withMessage("Name is required")
+    .withMessage("validation.nameRequired")
     .bail()
     .isLength({ min: 2, max: 60 })
-    .withMessage("Name must be 2-60 characters"),
+    .withMessage("validation.nameLength60"),
   body("phone")
     .trim()
     .customSanitizer((value) => String(value ?? "").replace(/[\s-]/g, ""))
     .notEmpty()
-    .withMessage("Phone is required")
+    .withMessage("validation.phoneRequired")
     .bail()
     .isMobilePhone("ar-EG")
-    .withMessage("Phone must be a valid Egyptian mobile number"),
+    .withMessage("validation.phoneInvalid"),
   body("email")
     .optional({ values: "falsy" })
     .trim()
     .isEmail()
-    .withMessage("Email is not valid")
+    .withMessage("validation.emailNotValid")
     .bail()
     .isLength({ max: 100 })
-    .withMessage("Email must be 100 characters or less")
+    .withMessage("validation.emailLength")
     .normalizeEmail({ gmail_remove_dots: false }),
   body("message")
     .trim()
     .notEmpty()
-    .withMessage("Message is required")
+    .withMessage("validation.messageRequired")
     .bail()
     .isLength({ min: 10, max: 2000 })
-    .withMessage("Message must be 10-2000 characters"),
+    .withMessage("validation.messageLength"),
   validate,
 ];
 
@@ -43,25 +43,25 @@ exports.listMessagesValidator = [
   query("status")
     .optional()
     .isIn(["all", ...STATUSES])
-    .withMessage("status must be all, new, read or resolved"),
-  query("search").optional().isLength({ max: 100 }).withMessage("search must be 100 characters or less"),
-  query("page").optional().isInt({ min: 1 }).withMessage("page must be a positive number"),
-  query("limit").optional().isInt({ min: 1, max: 50 }).withMessage("limit must be between 1 and 50"),
+    .withMessage("validation.messagesStatus"),
+  query("search").optional().isLength({ max: 100 }).withMessage("validation.searchLength"),
+  query("page").optional().isInt({ min: 1 }).withMessage("validation.pagePositive"),
+  query("limit").optional().isInt({ min: 1, max: 50 }).withMessage("validation.limit50"),
   validate,
 ];
 
 const messageId = param("id")
   .isInt({ min: 1, max: 2147483647 })
-  .withMessage("Invalid message id");
+  .withMessage("validation.invalidMessageId");
 
 exports.updateMessageValidator = [
   messageId,
   body("status")
     .notEmpty()
-    .withMessage("status is required")
+    .withMessage("validation.statusRequired")
     .bail()
     .isIn(STATUSES)
-    .withMessage("status must be new, read or resolved"),
+    .withMessage("validation.messageStatus"),
   validate,
 ];
 

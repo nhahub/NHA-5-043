@@ -8,13 +8,13 @@ exports.getFavoritesValidator = [
   query("sport")
     .optional()
     .isIn(SPORTS)
-    .withMessage(`sport must be one of: ${SPORTS.join(", ")}`),
+    .withMessage({ key: "validation.sportOneOf", params: { values: SPORTS.join(", ") } }),
   validate,
 ];
 
 exports.venueIdValidator = [
   param("venueId")
     .isInt({ min: 1, max: 2147483647 })
-    .withMessage("Invalid venueId"),
+    .withMessage("validation.invalidVenueId"),
   validate,
 ];

@@ -4,44 +4,45 @@ const validate = require("../middlewares/validateErrors.middleware");
 
 const TIME_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-const id = (field, label) =>
+const id = (field, messageKey) =>
   param(field)
     .isInt({ min: 1, max: 2147483647 })
-    .withMessage(`Invalid ${label}`);
+    .withMessage(messageKey);
 
+// from / to → validation.fromFormat / validation.toFormat
 const optionalDate = (field) =>
   query(field)
     .optional()
     .isDate({ format: "YYYY-MM-DD", strictMode: true })
-    .withMessage(`${field} must be YYYY-MM-DD`);
+    .withMessage(`validation.${field}Format`);
 
 const search = query("search")
   .optional()
   .isLength({ max: 100 })
-  .withMessage("search is too long");
+  .withMessage("validation.searchTooLong");
 
 const paging = [
-  query("page").optional().isInt({ min: 1 }).withMessage("page must be 1 or more"),
+  query("page").optional().isInt({ min: 1 }).withMessage("validation.pageMin"),
   query("limit")
     .optional()
     .isInt({ min: 1, max: 100 })
-    .withMessage("limit must be a number between 1 and 100"),
+    .withMessage("validation.limit100"),
 ];
 
 const time = (field) =>
   body(field)
     .notEmpty()
-    .withMessage(`${field} is required`)
+    .withMessage(`validation.${field}Required`) // startTime / endTime
     .bail()
     .matches(TIME_REGEX)
-    .withMessage(`${field} must be HH:mm, e.g. 18:00`);
+    .withMessage(`validation.${field}Format`);
 
 exports.listBookingsValidator = [
   query("status")
     .optional()
     .isIn(["all", "pending", "upcoming", "completed", "cancelled", "rejected"])
-    .withMessage("status must be all, pending, upcoming, completed, cancelled or rejected"),
-  query("venueId").optional().isInt({ min: 1 }).withMessage("venueId must be a number"),
+    .withMessage("validation.bookingsListStatus"),
+  query("venueId").optional().isInt({ min: 1 }).withMessage("validation.venueIdNumber"),
   optionalDate("from"),
   optionalDate("to"),
   search,
@@ -52,47 +53,47 @@ exports.listBookingsValidator = [
 exports.availabilityValidator = [
   query("venueId")
     .notEmpty()
-    .withMessage("venueId is required")
+    .withMessage("validation.venueIdRequired")
     .bail()
     .isInt({ min: 1, max: 2147483647 })
-    .withMessage("venueId must be a number"),
+    .withMessage("validation.venueIdNumber"),
   optionalDate("from"),
   validate,
 ];
 
 exports.createBlockValidator = [
-  id("id", "venue id"),
+  id("id", "validation.invalidVenueIdLabel"),
   body("date")
     .notEmpty()
-    .withMessage("date is required")
+    .withMessage("validation.dateRequired")
     .bail()
     .isDate({ format: "YYYY-MM-DD", strictMode: true })
-    .withMessage("date must be YYYY-MM-DD")
+    .withMessage("validation.dateFormat")
     .bail()
     .custom((value) => value >= new Date().toLocaleDateString("en-CA"))
-    .withMessage("date can't be in the past"),
+    .withMessage("validation.dateInPast"),
   time("startTime"),
   time("endTime")
     .bail()
     .custom((value, { req }) => value !== req.body.startTime)
-    .withMessage("endTime must differ from startTime"),
+    .withMessage("validation.endTimeSameAsStart"),
   body("reason")
     .trim()
     .notEmpty()
-    .withMessage("reason is required")
+    .withMessage("validation.reasonRequired")
     .bail()
     .isLength({ min: 2, max: 200 })
-    .withMessage("reason must be 2-200 characters"),
+    .withMessage("validation.reasonLength"),
   validate,
 ];
 
-exports.blockIdValidator = [id("id", "block id"), validate];
+exports.blockIdValidator = [id("id", "validation.invalidBlockId"), validate];
 
 exports.earningsValidator = [
   query("month")
     .optional()
     .matches(/^\d{4}-(0[1-9]|1[0-2])$/)
-    .withMessage("month must be YYYY-MM, e.g. 2026-12"),
+    .withMessage("validation.monthFormat"),
   ...paging,
   validate,
 ];
@@ -101,20 +102,20 @@ exports.listVenuesValidator = [
   query("status")
     .optional()
     .isIn(["all", "active", "pending", "paused", "rejected"])
-    .withMessage("status must be all, active, pending, paused or rejected"),
+    .withMessage("validation.ownerVenuesStatus"),
   search,
   ...paging,
   validate,
 ];
 
-exports.venueIdValidator = [id("id", "venue id"), validate];
+exports.venueIdValidator = [id("id", "validation.invalidVenueIdLabel"), validate];
 
 exports.addPhotosValidator = [
-  id("id", "venue id"),
+  id("id", "validation.invalidVenueIdLabel"),
   body("images")
     .custom((_, { req }) => req.files && req.files.length > 0)
-    .withMessage("Send at least one photo in the images field"),
+    .withMessage("validation.photosRequired"),
   validate,
 ];
 
-exports.photoIdValidator = [id("id", "venue id"), id("photoId", "photo id"), validate];
+exports.photoIdValidator = [id("id", "validation.invalidVenueIdLabel"), id("photoId", "validation.invalidPhotoId"), validate];

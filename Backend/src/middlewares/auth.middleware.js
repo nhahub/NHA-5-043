@@ -17,7 +17,7 @@ exports.protect = async (req, res, next) => {
 
   if (!token) {
     return next(
-      new AppError("You are not logged in! Please log in to get access.", 401),
+      new AppError("auth.notLoggedIn", 401),
     );
   }
 
@@ -27,8 +27,8 @@ exports.protect = async (req, res, next) => {
   } catch (error) {
     const message =
       error.name === "TokenExpiredError"
-        ? "Your session has expired. Please log in again."
-        : "Invalid token. Please log in again.";
+        ? "auth.sessionExpired"
+        : "auth.tokenInvalid";
     return next(new AppError(message, 401));
   }
 
@@ -36,13 +36,13 @@ exports.protect = async (req, res, next) => {
 
   if (!currentUser) {
     return next(
-      new AppError("The user belonging to this token no longer exists.", 401),
+      new AppError("auth.userGone", 401),
     );
   }
 
   if (!currentUser.isActive) {
     return next(
-      new AppError("Your account has been suspended. Please contact support.", 403),
+      new AppError("auth.accountSuspended", 403),
     );
   }
 
@@ -55,7 +55,7 @@ exports.protect = async (req, res, next) => {
     if (decoded.iat < changedTimestamp) {
       return next(
         new AppError(
-          "User recently changed their password! Please log in again.",
+          "auth.passwordChangedRecently",
           401,
         ),
       );
@@ -72,7 +72,7 @@ exports.allowedTo =
   (req, res, next) => {
     if (!roles.includes(req.user.role)) {
       return next(
-        new AppError("You do not have permission to perform this action", 403),
+        new AppError("auth.noPermission", 403),
       );
     }
     next();

@@ -50,7 +50,7 @@ exports.signup = async (req, res, next) => {
   const check = await User.first({ email });
 
   if (check) {
-    return next(new AppError("Email already exists", 409));
+    return next(new AppError("auth.emailExists", 409));
   }
 
   const hashedPass = await bcrypt.hash(password, 12);
@@ -70,7 +70,7 @@ exports.signup = async (req, res, next) => {
     role,
   });
 
-  return sendAuthResponse(res, user, "User created successfully", 201);
+  return sendAuthResponse(res, user, "auth.userCreated", 201);
 };
 
 const DUMMY_HASH = bcrypt.hashSync("dummy-password", 12);
@@ -85,19 +85,19 @@ exports.login = async (req, res, next) => {
   );
 
   if (!user || !isValid) {
-    return next(new AppError("Invalid email or password", 401));
+    return next(new AppError("auth.invalidCredentials", 401));
   }
 
   if (!user.isActive) {
     return next(
       new AppError(
-        "Your account has been suspended. Please contact support.",
+        "auth.accountSuspended",
         403,
       ),
     );
   }
 
-  return sendAuthResponse(res, user, "User logged in successfully", 200);
+  return sendAuthResponse(res, user, "auth.loggedIn", 200);
 };
 
 exports.logout = (req, res) => {
@@ -108,7 +108,7 @@ exports.logout = (req, res) => {
 exports.refresh = async (req, res, next) => {
   const refreshToken = req.cookies[REFRESH_COOKIE];
   if (!refreshToken) {
-    return next(new AppError("Refresh token not found", 401));
+    return next(new AppError("auth.refreshTokenMissing", 401));
   }
 
   let payload;
@@ -116,19 +116,19 @@ exports.refresh = async (req, res, next) => {
     payload = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
   } catch {
     res.clearCookie(REFRESH_COOKIE, { path: refreshCookieOptions.path });
-    return next(new AppError("Invalid or expired refresh token", 401));
+    return next(new AppError("auth.refreshTokenInvalid", 401));
   }
 
   const user = await User.first({ id: payload.userId });
   if (!user || !user.isActive) {
     res.clearCookie(REFRESH_COOKIE, { path: refreshCookieOptions.path });
-    return next(new AppError("Session is no longer valid", 401));
+    return next(new AppError("auth.sessionInvalid", 401));
   }
 
   return sendSuccess(
     res,
     { token: signAccessToken(user) },
-    "Token refreshed successfully",
+    "auth.tokenRefreshed",
     200,
   );
 };
@@ -137,7 +137,7 @@ const createHash = (data) =>
   crypto.createHash("sha256").update(data).digest("hex");
 
 const FORGOT_PASSWORD_MESSAGE =
-  "If an account exists for this email, a reset code has been sent to it";
+  "auth.forgotPasswordSent";
 
 exports.forgotPassword = async (req, res, next) => {
   const { email } = req.body;
@@ -163,7 +163,7 @@ exports.forgotPassword = async (req, res, next) => {
       passwordResetExpires: null,
       passwordResetVerified: false,
     });
-    return next(new AppError("Error sending the email. Try again later.", 500));
+    return next(new AppError("auth.emailSendFailed", 500));
   }
 
   return sendSuccess(res, null, FORGOT_PASSWORD_MESSAGE, 200);
@@ -187,7 +187,7 @@ exports.verifyPassResetCode = async (req, res, next) => {
     .first();
 
   if (!user)
-    return next(new AppError("Reset code is invalid or has expired", 400));
+    return next(new AppError("auth.resetCodeInvalid", 400));
 
   const resetToken = crypto.randomBytes(32).toString("hex");
 
@@ -200,7 +200,7 @@ exports.verifyPassResetCode = async (req, res, next) => {
 
   res.cookie(RESET_COOKIE, resetToken, resetCookieOptions);
 
-  return sendSuccess(res, null, "Reset code verified", 200);
+  return sendSuccess(res, null, "auth.resetCodeVerified", 200);
 };
 
 exports.resetPassword = async (req, res, next) => {
@@ -209,7 +209,7 @@ exports.resetPassword = async (req, res, next) => {
 
   if (!resetToken)
     return next(
-      new AppError("Reset session expired. Please verify your code again", 400),
+      new AppError("auth.resetSessionExpired", 400),
     );
 
   const user = await User.where((u) =>
@@ -221,7 +221,7 @@ exports.resetPassword = async (req, res, next) => {
 
   if (!user) {
     res.clearCookie(RESET_COOKIE, { path: resetCookieOptions.path });
-    return next(new AppError("Invalid or expired reset session", 400));
+    return next(new AppError("auth.resetSessionInvalid", 400));
   }
 
   await User.whereUnique({ id: user.id }).update({
@@ -234,30 +234,30 @@ exports.resetPassword = async (req, res, next) => {
 
   res.clearCookie(RESET_COOKIE, { path: resetCookieOptions.path });
 
-  return sendSuccess(res, null, "Password changed successfully", 200);
+  return sendSuccess(res, null, "auth.passwordChanged", 200);
 };
 
 exports.changePassword = async (req, res, next) => {
   const { currentPassword, newPassword, confirmNewPassword } = req.body;
 
   if (!currentPassword || !newPassword || !confirmNewPassword) {
-    return next(new AppError("Please provide all password fields", 400));
+    return next(new AppError("auth.passwordFieldsMissing", 400));
   }
 
   const user = req.user;
 
   const isMatch = await bcrypt.compare(currentPassword, user.password);
   if (!isMatch) {
-    return next(new AppError("Current password is incorrect", 400));
+    return next(new AppError("auth.currentPasswordIncorrect", 400));
   }
 
   if (newPassword !== confirmNewPassword) {
-    return next(new AppError("New passwords do not match", 400));
+    return next(new AppError("auth.newPasswordsMismatch", 400));
   }
 
   if (await bcrypt.compare(newPassword, user.password)) {
     return next(
-      new AppError("New password must differ from the current one", 400),
+      new AppError("auth.newPasswordSameAsOld", 400),
     );
   }
 
@@ -270,7 +270,7 @@ exports.changePassword = async (req, res, next) => {
   return sendAuthResponse(
     res,
     updatedUser,
-    "Password changed successfully",
+    "auth.passwordChanged",
     200,
   );
 };
@@ -279,17 +279,17 @@ exports.deleteMe = async (req, res, next) => {
   const { currentPassword } = req.body;
 
   if (!currentPassword) {
-    return next(new AppError("Please provide your current password", 400));
+    return next(new AppError("auth.currentPasswordMissing", 400));
   }
 
   const user = await User.whereUnique({ id: req.user.id }).first();
   if (!user) {
-    return next(new AppError("User not found", 404));
+    return next(new AppError("auth.userNotFound", 404));
   }
 
   const isMatch = await bcrypt.compare(currentPassword, user.password);
   if (!isMatch) {
-    return next(new AppError("Current password is incorrect", 400));
+    return next(new AppError("auth.currentPasswordIncorrect", 400));
   }
 
   await User.whereUnique({ id: user.id }).delete();

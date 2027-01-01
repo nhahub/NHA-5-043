@@ -34,118 +34,121 @@ const FACILITIES = [
 
 const TIME_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-const text = (field, label, min, max) =>
+// The field's name in the message ("Street address", "عنوان الشارع") comes from
+// venueFields.<field> in src/locales, so these helpers only pass the field and the numbers.
+const msg = (key, params) => ({ key: `validation.venue.${key}`, params });
+
+const lengthMessage = (field, min, max) => msg("length", { field, min, max });
+const oneOfMessage = (field, values) => msg("oneOf", { field, values: values.join(", ") });
+
+const text = (field, min, max) =>
   body(field)
     .trim()
     .notEmpty()
-    .withMessage(`${label} is required`)
+    .withMessage(msg("required", { field }))
     .bail()
     .isLength({ min, max })
-    .withMessage(`${label} must be ${min}-${max} characters`);
+    .withMessage(lengthMessage(field, min, max));
 
-const enumField = (field, label, values) =>
+const enumField = (field, values) =>
   body(field)
     .trim()
     .notEmpty()
-    .withMessage(`${label} is required`)
+    .withMessage(msg("required", { field }))
     .bail()
     .isIn(values)
-    .withMessage(`${label} must be one of: ${values.join(", ")}`);
+    .withMessage(oneOfMessage(field, values));
 
 const optionalField = (field) =>
   body(field)
     .customSanitizer((value) => (value === "" ? undefined : value))
     .optional();
 
-const time = (field, label) =>
+const time = (field) =>
   optionalField(field)
     .matches(TIME_REGEX)
-    .withMessage(`${label} must be in HH:MM (24-hour) format`);
+    .withMessage(msg("timeFormat", { field }));
 
-const coordinate = (field, label, limit, otherField) => [
+const coordinate = (field, limit, otherField) => [
   optionalField(field)
     .isFloat({ min: -limit, max: limit })
-    .withMessage(`${label} must be between -${limit} and ${limit}`)
+    .withMessage(msg("coordinateRange", { field, limit }))
     .bail()
     .toFloat(),
   body(otherField)
     .if(body(field).notEmpty())
     .notEmpty()
-    .withMessage("Latitude and longitude must be sent together"),
+    .withMessage("validation.venue.coordinatesTogether"),
 ];
 
-const name = text("name", "Name", 2, 60);
-const description = text("description", "Description", 10, 1000);
-const city = text("city", "City", 2, 50);
-const neighborhood = text("neighborhood", "Neighborhood", 2, 50);
-const streetAddress = text("streetAddress", "Street address", 5, 150);
+const name = text("name", 2, 60);
+const description = text("description", 10, 1000);
+const city = text("city", 2, 50);
+const neighborhood = text("neighborhood", 2, 50);
+const streetAddress = text("streetAddress", 5, 150);
 
-const sportCategory = enumField(
-  "sportCategory",
-  "Sport category",
-  SPORT_CATEGORIES,
-);
-const pitchSize = enumField("pitchSize", "Pitch size", PITCH_SIZES);
-const surface = enumField("surface", "Surface", PITCH_SURFACES);
+const sportCategory = enumField("sportCategory", SPORT_CATEGORIES);
+const pitchSize = enumField("pitchSize", PITCH_SIZES);
+const surface = enumField("surface", PITCH_SURFACES);
 
 const hourlyPrice = body("hourlyPrice")
   .trim()
   .notEmpty()
-  .withMessage("Hourly price is required")
+  .withMessage("validation.venue.hourlyPriceRequired")
   .bail()
   .isInt({ min: 1, max: 100000 })
-  .withMessage("Hourly price must be a whole number between 1 and 100000")
+  .withMessage("validation.venue.hourlyPriceRange")
   .bail()
   .toInt();
 
 const bookingDuration = optionalField("bookingDuration")
   .isInt({ min: 30, max: 240 })
-  .withMessage("Booking duration must be 30-240 minutes")
+  .withMessage("validation.venue.bookingDurationRange")
   .bail()
   .isDivisibleBy(30)
-  .withMessage("Booking duration must be in steps of 30 minutes")
+  .withMessage("validation.venue.bookingDurationStep")
   .bail()
   .toInt();
 
 const contactPhone = body("contactPhone")
   .trim()
   .notEmpty()
-  .withMessage("Contact phone is required")
+  .withMessage("validation.venue.contactPhoneRequired")
   .bail()
   .isMobilePhone("ar-EG")
-  .withMessage("Contact phone must be a valid Egyptian mobile number");
+  .withMessage("validation.venue.contactPhoneInvalid");
 
 const facilities = [
   body("facilities")
     .optional()
     .toArray()
     .custom((values) => new Set(values).size === values.length)
-    .withMessage("Facilities must not contain duplicates"),
+    .withMessage("validation.venue.facilitiesDuplicates"),
   body("facilities.*")
     .isIn(FACILITIES)
-    .withMessage(`Each facility must be one of: ${FACILITIES.join(", ")}`),
+    .withMessage(msg("facilityOneOf", { values: FACILITIES.join(", ") })),
 ];
 
-const openingTime = time("openingTime", "Opening time");
-const closingTime = time("closingTime", "Closing time")
+const openingTime = time("openingTime");
+const closingTime = time("closingTime")
   .bail()
   .custom((value, { req }) => value !== (req.body.openingTime || "12:00"))
-  .withMessage("Closing time must differ from opening time");
+  .withMessage("owner.closingSameAsOpening");
 
 const image = body("images")
   .custom((_, { req }) => Array.isArray(req.files) && req.files.length > 0)
-  .withMessage("At least one venue photo is required");
+  .withMessage("validation.venue.photoRequired");
 
 const id = param("id")
   .isInt({ min: 1, max: 2147483647 })
-  .withMessage("Invalid venue ID");
+  .withMessage("validation.venue.invalidId");
 
 const instapayAddress = optionalField("instapayAddress")
   .trim()
   .isLength({ min: 3, max: 100 })
-  .withMessage("InstaPay address must be 3-100 characters");
+  .withMessage("validation.venue.instapayLength");
 
-const rejectionReason = text("rejectionReason", "Rejection reason", 5, 500);
+const rejectionReason = text("rejectionReason", 5, 500);
 
 exports.createVenueValidator = [
   image,
@@ -160,8 +163,8 @@ exports.createVenueValidator = [
   neighborhood,
   streetAddress,
   contactPhone,
-  ...coordinate("latitude", "Latitude", 90, "longitude"),
-  ...coordinate("longitude", "Longitude", 180, "latitude"),
+  ...coordinate("latitude", 90, "longitude"),
+  ...coordinate("longitude", 180, "latitude"),
   ...facilities,
   openingTime,
   closingTime,
@@ -170,23 +173,23 @@ exports.createVenueValidator = [
 ];
 
 exports.updateVenueValidator = [
-  param("id").isInt({ min: 1, max: 2147483647 }).withMessage("Invalid venue ID"),
-  optionalField("name").trim().isLength({ min: 2, max: 60 }).withMessage("Name must be 2-60 characters"),
-  optionalField("description").trim().isLength({ min: 10, max: 1000 }).withMessage("Description must be 10-1000 characters"),
-  optionalField("sportCategory").isIn(SPORT_CATEGORIES).withMessage(`Sport category must be one of: ${SPORT_CATEGORIES.join(", ")}`),
-  optionalField("pitchSize").isIn(PITCH_SIZES).withMessage(`Pitch size must be one of: ${PITCH_SIZES.join(", ")}`),
-  optionalField("surface").isIn(PITCH_SURFACES).withMessage(`Surface must be one of: ${PITCH_SURFACES.join(", ")}`),
-  optionalField("hourlyPrice").isInt({ min: 1, max: 100000 }).withMessage("Hourly price must be a whole number between 1 and 100000").bail().toInt(),
+  param("id").isInt({ min: 1, max: 2147483647 }).withMessage("validation.venue.invalidId"),
+  optionalField("name").trim().isLength({ min: 2, max: 60 }).withMessage(lengthMessage("name", 2, 60)),
+  optionalField("description").trim().isLength({ min: 10, max: 1000 }).withMessage(lengthMessage("description", 10, 1000)),
+  optionalField("sportCategory").isIn(SPORT_CATEGORIES).withMessage(oneOfMessage("sportCategory", SPORT_CATEGORIES)),
+  optionalField("pitchSize").isIn(PITCH_SIZES).withMessage(oneOfMessage("pitchSize", PITCH_SIZES)),
+  optionalField("surface").isIn(PITCH_SURFACES).withMessage(oneOfMessage("surface", PITCH_SURFACES)),
+  optionalField("hourlyPrice").isInt({ min: 1, max: 100000 }).withMessage("validation.venue.hourlyPriceRange").bail().toInt(),
   bookingDuration,
-  optionalField("city").trim().isLength({ min: 2, max: 50 }).withMessage("City must be 2-50 characters"),
-  optionalField("neighborhood").trim().isLength({ min: 2, max: 50 }).withMessage("Neighborhood must be 2-50 characters"),
-  optionalField("streetAddress").trim().isLength({ min: 5, max: 150 }).withMessage("Street address must be 5-150 characters"),
-  optionalField("contactPhone").trim().isMobilePhone("ar-EG").withMessage("Contact phone must be a valid Egyptian mobile number"),
-  ...coordinate("latitude", "Latitude", 90, "longitude"),
-  ...coordinate("longitude", "Longitude", 180, "latitude"),
+  optionalField("city").trim().isLength({ min: 2, max: 50 }).withMessage(lengthMessage("city", 2, 50)),
+  optionalField("neighborhood").trim().isLength({ min: 2, max: 50 }).withMessage(lengthMessage("neighborhood", 2, 50)),
+  optionalField("streetAddress").trim().isLength({ min: 5, max: 150 }).withMessage(lengthMessage("streetAddress", 5, 150)),
+  optionalField("contactPhone").trim().isMobilePhone("ar-EG").withMessage("validation.venue.contactPhoneInvalid"),
+  ...coordinate("latitude", 90, "longitude"),
+  ...coordinate("longitude", 180, "latitude"),
   ...facilities,
-  time("openingTime", "Opening time"),
-  time("closingTime", "Closing time"),
+  time("openingTime"),
+  time("closingTime"),
   instapayAddress,
   validate,
 ];

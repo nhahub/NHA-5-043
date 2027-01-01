@@ -5,32 +5,32 @@ const validate = require("../middlewares/validateErrors.middleware");
 const dateRule = (field) =>
   field
     .notEmpty()
-    .withMessage("date is required")
+    .withMessage("validation.dateRequired")
     .isDate({ format: "YYYY-MM-DD", strictMode: true })
-    .withMessage("date must be YYYY-MM-DD");
+    .withMessage("validation.dateFormat");
 
 const startTimeRule = (field) =>
   field
     .notEmpty()
-    .withMessage("startTime is required")
+    .withMessage("validation.startTimeRequired")
     .matches(/^([01]\d|2[0-3]):[0-5]\d$/)
-    .withMessage("startTime must be HH:mm, e.g. 18:00");
+    .withMessage("validation.startTimeFormat");
 
 const venueIdRule = (field) =>
   field
     .notEmpty()
-    .withMessage("venueId is required")
+    .withMessage("validation.venueIdRequired")
     .isInt({ min: 1, max: 2147483647 })
-    .withMessage("venueId must be a number")
+    .withMessage("validation.venueIdNumber")
     .toInt();
 
-const idParam = (name) =>
+const idParam = (name, messageKey) =>
   param(name)
     .isInt({ min: 1, max: 2147483647 })
-    .withMessage(`Invalid ${name}`)
+    .withMessage(messageKey)
     .toInt();
 
-exports.getSlotsValidator = [idParam("id"), dateRule(query("date")), validate];
+exports.getSlotsValidator = [idParam("id", "validation.invalidId"), dateRule(query("date")), validate];
 
 exports.checkoutValidator = [
   venueIdRule(query("venueId")),
@@ -47,35 +47,34 @@ exports.createBookingValidator = [
   body("fullName")
     .trim()
     .notEmpty()
-    .withMessage("Full name is required")
+    .withMessage("validation.fullNameRequired")
     .isLength({ min: 2, max: 100 })
-    .withMessage("Full name must be 2-100 characters"),
+    .withMessage("validation.fullNameLength"),
 
   body("phone")
     .customSanitizer((value) => String(value ?? "").replace(/[\s-]/g, ""))
     .notEmpty()
-    .withMessage("Phone is required")
+    .withMessage("validation.phoneRequired")
     .isMobilePhone("ar-EG")
-    .withMessage("Phone must be a valid Egyptian mobile number, e.g. 01012345678"),
+    .withMessage("validation.phoneInvalidExample"),
 
   body("email")
     .trim()
     .toLowerCase()
     .notEmpty()
-    .withMessage("Email is required")
+    .withMessage("validation.emailRequired")
     .isEmail()
-    .withMessage("Invalid email address"),
+    .withMessage("validation.emailInvalid"),
 
   body("notes")
     .optional({ values: "falsy" })
     .trim()
     .isLength({ max: 500 })
-    .withMessage("Note must be 500 characters or less"),
+    .withMessage("validation.noteLength"),
 
-  body("receipt").custom((value, { req }) => {
-    if (!req.file) throw new Error("Receipt file is required");
-    return true;
-  }),
+  body("receipt")
+    .custom((value, { req }) => Boolean(req.file))
+    .withMessage("validation.receiptRequired"),
 
   validate,
 ];
@@ -85,35 +84,35 @@ exports.myBookingsValidator = [
     .optional()
     .isIn(["all", "upcoming", "pending", "completed", "cancelled", "rejected"])
     .withMessage(
-      "status must be all, upcoming, pending, completed, cancelled or rejected",
+      "validation.myBookingsStatus",
     ),
   query("limit")
     .optional()
     .isInt({ min: 1, max: 100 })
-    .withMessage("limit must be a number between 1 and 100"),
+    .withMessage("validation.limit100"),
   validate,
 ];
 
-exports.bookingIdValidator = [idParam("id"), validate];
+exports.bookingIdValidator = [idParam("id", "validation.invalidId"), validate];
 
 exports.venueBookingsValidator = [
-  idParam("venueId"),
+  idParam("venueId", "validation.invalidVenueId"),
   query("status")
     .optional()
     .isIn(["pending", "confirmed", "rejected", "cancelled"])
-    .withMessage("status must be pending, confirmed, rejected or cancelled"),
+    .withMessage("validation.venueBookingsStatus"),
   validate,
 ];
 
 exports.updateStatusValidator = [
-  idParam("id"),
+  idParam("id", "validation.invalidId"),
   body("status")
     .isIn(["confirmed", "rejected"])
-    .withMessage("status must be confirmed or rejected"),
+    .withMessage("validation.bookingDecision"),
   body("rejectionReason")
     .if(body("status").equals("rejected"))
     .trim()
     .notEmpty()
-    .withMessage("rejectionReason is required when rejecting"),
+    .withMessage("validation.rejectionReasonRequired"),
   validate,
 ];

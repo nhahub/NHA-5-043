@@ -1,4 +1,6 @@
-const { fail, ref } = require("./helpers");
+const { fail } = require("./helpers");
+
+const ref = (name, kind = "responses") => ({ $ref: `#/components/${kind}/${name}` });
 
 const paths = {
   "/health": {
@@ -28,6 +30,7 @@ const paths = {
 for (const operations of Object.values(paths)) {
   for (const operation of Object.values(operations)) {
     operation.responses[500] = operation.responses[500] || ref("ServerError");
+    operation.parameters = [...(operation.parameters || []), ref("acceptLanguage", "parameters")];
   }
 }
 
@@ -43,12 +46,14 @@ const spec = {
       "",
       "**Auth:** `POST /auth/login` returns `data.token` (put it in **Authorize** as a Bearer token) and sets an httpOnly `refresh_token` cookie. When any endpoint answers **401**, call `POST /auth/refresh` for a new token.",
       "",
-      "**Responses:** success is `{ success: true, message, data, meta? }`; errors are `{ success: false, error: { message } }`. Validation errors join all messages with \", \".",
+      "**Responses:** success is `{ success: true, message, data, meta? }`; errors are `{ success: false, error: { code?, message, errors? } }`. `code` is a fixed key such as `venue.notFound` that never changes with the language, so check it instead of the text. Validation errors have `code: \"validation.failed\"`, join all messages with \", \" in `message` and list each field in `errors`.",
       "In production every 500 answers `\"Internal Server Error\"`; in development the real message and a `details` object are sent.",
       "",
       "**Lists** accept `?page=` `?limit=` `?sort=` `?fields=` and the filters listed on each endpoint (numbers and dates also take `[gte]` `[gt]` `[lte]` `[lt]`, e.g. `?hourlyPrice[lte]=800`). `meta` holds the paging info.",
       "",
       "An unknown route answers **404** `Route not found: /api/v1/...`.",
+      "",
+      "**Language:** messages come in English (`en`, the default) or Arabic (`ar`). The server picks the language from `?lng=ar`, then a `lang=ar` cookie, then the `Accept-Language` header (`ar-EG` counts as `ar`). Any other language gets English. Emails are always in English.",
     ].join("\n"),
   },
   servers: [
@@ -88,6 +93,13 @@ const spec = {
     },
 
     parameters: {
+      acceptLanguage: {
+        name: "Accept-Language",
+        in: "header",
+        required: false,
+        description: "Language of the messages. `?lng=ar` in the URL does the same.",
+        schema: { type: "string", enum: ["en", "ar"], default: "en" },
+      },
       page: { name: "page", in: "query", schema: { type: "integer", minimum: 1, default: 1 }, description: "Page number" },
       limit: { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 100, default: 10 }, description: "Items per page" },
       fields: {
@@ -130,7 +142,24 @@ const spec = {
             type: "object",
             required: ["message"],
             properties: {
-              message: { type: "string" },
+              code: {
+                type: "string",
+                description: "Fixed key of the error, the same in every language",
+                example: "venue.notFound",
+              },
+              message: { type: "string", description: "Text in the request's language" },
+              errors: {
+                type: "array",
+                description: "Validation errors only: one entry per problem",
+                items: {
+                  type: "object",
+                  properties: {
+                    field: { type: "string", example: "email" },
+                    code: { type: "string", example: "validation.emailInvalid" },
+                    message: { type: "string", example: "Invalid email address" },
+                  },
+                },
+              },
               details: {
                 type: "object",
                 description: "Development only",

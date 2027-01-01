@@ -60,7 +60,7 @@ const sendVenueList = (req, res, venues, extraFilters = {}) => {
   return sendSuccess(
     res,
     { results: items.length, data: { venues: items } },
-    "data retrieved successfully",
+    "common.dataRetrieved",
     200,
     meta,
   );
@@ -70,17 +70,17 @@ const findOwnedVenue = async (req) => {
   const id = Number(req.params.id);
 
   if (!Number.isInteger(id)) {
-    throw new AppError("Venue ID is required", 400);
+    throw new AppError("venue.idRequired", 400);
   }
 
   const venue = await Venue.whereUnique({ id }).first();
 
   if (!venue) {
-    throw new AppError("No venue found with that ID", 404);
+    throw new AppError("venue.notFoundById", 404);
   }
 
   if (venue.ownerId !== req.user.id && req.user.role !== "ADMIN") {
-    throw new AppError("You are not authorized to perform this action", 403);
+    throw new AppError("common.forbidden", 403);
   }
 
   return venue;
@@ -146,7 +146,7 @@ exports.createVenue = async (req, res, next) => {
     return sendSuccess(
       res,
       { data: { venue } },
-      "venue submitted for approval",
+      "venue.submitted",
       201,
     );
   } catch (error) {
@@ -168,7 +168,7 @@ exports.getVenue = async (req, res, next) => {
   const id = Number(req.params.id);
 
   if (!Number.isInteger(id)) {
-    return next(new AppError("Venue ID is required", 400));
+    return next(new AppError("venue.idRequired", 400));
   }
 
   const venue = await Venue.whereUnique({ id })
@@ -177,7 +177,7 @@ exports.getVenue = async (req, res, next) => {
     .first();
 
   if (!venue) {
-    return next(new AppError("No venue found with that ID", 404));
+    return next(new AppError("venue.notFoundById", 404));
   }
 
   const isPublic = venue.status === "approved" && venue.isActive;
@@ -185,14 +185,14 @@ exports.getVenue = async (req, res, next) => {
   const isAdmin = req.user && req.user.role === "ADMIN";
 
   if (!isPublic && !isOwner && !isAdmin) {
-    return next(new AppError("No venue found with that ID", 404));
+    return next(new AppError("venue.notFoundById", 404));
   }
 
   const { reviews, ...details } = venue;
   return sendSuccess(
     res,
     { data: { venue: { ...details, ...getRating(venue) } } },
-    "data retrieved successfully",
+    "common.dataRetrieved",
     200,
   );
 };
@@ -215,7 +215,7 @@ exports.pauseVenue = async (req, res, next) => {
   return sendSuccess(
     res,
     { data: { venue: pausedVenue } },
-    "Venue paused",
+    "venue.paused",
     200,
   );
 };
@@ -230,7 +230,7 @@ exports.resumeVenue = async (req, res, next) => {
   return sendSuccess(
     res,
     { data: { venue: resumedVenue } },
-    "Venue resumed",
+    "venue.resumed",
     200,
   );
 };
@@ -256,7 +256,7 @@ exports.approveVenue = async (req, res, next) => {
   const id = Number(req.params.id);
 
   if (!Number.isInteger(id)) {
-    return next(new AppError("Venue ID is required", 400));
+    return next(new AppError("venue.idRequired", 400));
   }
 
   const venue = await Venue.whereUnique({ id }).update({
@@ -265,17 +265,17 @@ exports.approveVenue = async (req, res, next) => {
   });
 
   if (!venue) {
-    return next(new AppError("No venue found with that ID", 404));
+    return next(new AppError("venue.notFoundById", 404));
   }
 
-  return sendSuccess(res, { data: { venue } }, "Venue approved", 200);
+  return sendSuccess(res, { data: { venue } }, "venue.approved", 200);
 };
 
 exports.rejectVenue = async (req, res, next) => {
   const id = Number(req.params.id);
 
   if (!Number.isInteger(id)) {
-    return next(new AppError("Venue ID is required", 400));
+    return next(new AppError("venue.idRequired", 400));
   }
 
   const venue = await Venue.whereUnique({ id }).update({
@@ -284,8 +284,8 @@ exports.rejectVenue = async (req, res, next) => {
   });
 
   if (!venue) {
-    return next(new AppError("No venue found with that ID", 404));
+    return next(new AppError("venue.notFoundById", 404));
   }
 
-  return sendSuccess(res, null, "Venue rejected", 200);
+  return sendSuccess(res, null, "venue.rejected", 200);
 };

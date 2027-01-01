@@ -22,7 +22,9 @@ module.exports = function rateLimit({ max, windowMinutes, message }) {
       const minutes = Math.ceil((entry.resetAt - now) / 60000);
       res.set("Retry-After", String(Math.ceil((entry.resetAt - now) / 1000)));
       return next(
-        new AppError(message || `Too many requests. Try again in ${minutes} minute(s).`, 429),
+        message
+          ? new AppError(message, 429)
+          : new AppError("common.tooManyRequests", 429, { count: minutes }),
       );
     }
     entry.count += 1;

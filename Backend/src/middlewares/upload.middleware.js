@@ -12,7 +12,7 @@ const fileFilter = (req, file, cb) => {
   if (allowedTypes.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new AppError("Only JPEG, PNG, and WebP images are allowed", 400), false);
+    cb(new AppError("upload.imagesOnly", 400), false);
   }
 };
 
@@ -31,14 +31,14 @@ upload.venuePhotos = () => {
     parse(req, res, (error) => {
       if (error) {
         if (error.code === "LIMIT_UNEXPECTED_FILE" || error.code === "LIMIT_FILE_COUNT") {
-          return next(new AppError(`A stadium can have up to ${MAX_VENUE_PHOTOS} photos`, 400));
+          return next(new AppError("upload.tooManyPhotos", 400, { max: MAX_VENUE_PHOTOS }));
         }
         return next(error);
       }
       const files = req.files || {};
       req.files = [...(files.image || []), ...(files.images || [])];
       if (req.files.length > MAX_VENUE_PHOTOS) {
-        return next(new AppError(`A stadium can have up to ${MAX_VENUE_PHOTOS} photos`, 400));
+        return next(new AppError("upload.tooManyPhotos", 400, { max: MAX_VENUE_PHOTOS }));
       }
       next();
     });

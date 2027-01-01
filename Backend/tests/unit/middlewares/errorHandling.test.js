@@ -30,7 +30,7 @@ describe("errorHandler", () => {
     const result = handle(new Error("database password is wrong"));
 
     expect(result.status).toBe(500);
-    expect(result.body.error).toEqual({ message: "Internal Server Error" });
+    expect(result.body.error).toEqual({ code: "common.internal", message: "Internal Server Error" });
     expect(console.error).toHaveBeenCalled();
   });
 

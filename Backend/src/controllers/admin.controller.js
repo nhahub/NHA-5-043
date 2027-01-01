@@ -145,7 +145,7 @@ exports.getOverview = async (req, res) => {
       },
       recentActivity,
     },
-    "overview fetched",
+    "common.overviewFetched",
   );
 };
 
@@ -191,7 +191,7 @@ exports.listUsers = async (req, res) => {
   return sendSuccess(
     res,
     { counts, users: items },
-    "accounts fetched",
+    "admin.accountsFetched",
     200,
     meta,
   );
@@ -201,9 +201,9 @@ exports.suspendUser = async (req, res) => {
   const id = Number(req.params.id);
 
   const user = await User.whereUnique({ id }).first();
-  if (!user) throw new AppError("Account not found", 404);
-  if (user.role === "ADMIN") throw new AppError("Admin accounts can't be suspended", 403);
-  if (!user.isActive) throw new AppError("Account is already suspended", 409);
+  if (!user) throw new AppError("admin.accountNotFound", 404);
+  if (user.role === "ADMIN") throw new AppError("admin.adminCantBeSuspended", 403);
+  if (!user.isActive) throw new AppError("admin.alreadySuspended", 409);
 
   const updated = await User.whereUnique({ id })
     .select(...USER_FIELDS)
@@ -213,21 +213,21 @@ exports.suspendUser = async (req, res) => {
     await Venue.where({ ownerId: id }).select("id").updateAll({ isActive: false });
   }
 
-  return sendSuccess(res, { user: userRow(updated) }, "account suspended");
+  return sendSuccess(res, { user: userRow(updated) }, "admin.accountSuspended");
 };
 
 exports.restoreUser = async (req, res) => {
   const id = Number(req.params.id);
 
   const user = await User.whereUnique({ id }).first();
-  if (!user) throw new AppError("Account not found", 404);
-  if (user.isActive) throw new AppError("Account is not suspended", 409);
+  if (!user) throw new AppError("admin.accountNotFound", 404);
+  if (user.isActive) throw new AppError("admin.notSuspended", 409);
 
   const updated = await User.whereUnique({ id })
     .select(...USER_FIELDS)
     .update({ isActive: true });
 
-  return sendSuccess(res, { user: userRow(updated) }, "account restored");
+  return sendSuccess(res, { user: userRow(updated) }, "admin.accountRestored");
 };
 
 exports.listVenues = async (req, res) => {
@@ -262,7 +262,7 @@ exports.listVenues = async (req, res) => {
     .selectFields()
     .result();
 
-  return sendSuccess(res, { counts, venues: items }, "venues fetched", 200, meta);
+  return sendSuccess(res, { counts, venues: items }, "common.venuesFetched", 200, meta);
 };
 
 exports.getVenueForReview = async (req, res) => {
@@ -271,7 +271,7 @@ exports.getVenueForReview = async (req, res) => {
     .include("owner", (owner) => owner.select(...USER_FIELDS))
     .include("reviews", (review) => review.select("rating"))
     .first();
-  if (!venue) throw new AppError("Venue not found", 404);
+  if (!venue) throw new AppError("venue.notFound", 404);
 
   const { reviews, owner, ...details } = venue;
 
@@ -284,7 +284,7 @@ exports.getVenueForReview = async (req, res) => {
         owner: userRow(owner),
       },
     },
-    "venue fetched",
+    "common.venueFetched",
   );
 };
 
@@ -342,7 +342,7 @@ exports.listBookings = async (req, res) => {
   return sendSuccess(
     res,
     { from, to, counts, bookings: items },
-    "bookings fetched",
+    "common.bookingsFetched",
     200,
     meta,
   );

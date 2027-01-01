@@ -5,33 +5,33 @@ const validate = require("../middlewares/validateErrors.middleware");
 const fromDate = query("from")
   .optional()
   .isDate({ format: "YYYY-MM-DD", strictMode: true })
-  .withMessage("from must be YYYY-MM-DD");
+  .withMessage("validation.fromFormat");
 
 const toDate = query("to")
   .optional()
   .isDate({ format: "YYYY-MM-DD", strictMode: true })
-  .withMessage("to must be YYYY-MM-DD");
+  .withMessage("validation.toFormat");
 
 const search = query("search")
   .optional()
   .isLength({ max: 100 })
-  .withMessage("search must be 100 characters or less");
+  .withMessage("validation.searchLength");
 
 const page = query("page")
   .optional()
   .isInt({ min: 1 })
-  .withMessage("page must be a positive number");
+  .withMessage("validation.pagePositive");
 
 const limit = query("limit")
   .optional()
   .isInt({ min: 1, max: 50 })
-  .withMessage("limit must be between 1 and 50");
+  .withMessage("validation.limit50");
 
 exports.listUsersValidator = [
   query("tab")
     .optional()
     .isIn(["all", "players", "owners", "suspended"])
-    .withMessage("tab must be all, players, owners or suspended"),
+    .withMessage("validation.usersTab"),
   search,
   fromDate,
   toDate,
@@ -41,7 +41,7 @@ exports.listUsersValidator = [
 ];
 
 exports.userIdValidator = [
-  param("id").isInt({ min: 1, max: 2147483647 }).withMessage("Invalid user id"),
+  param("id").isInt({ min: 1, max: 2147483647 }).withMessage("validation.invalidUserId"),
   validate,
 ];
 
@@ -49,7 +49,7 @@ exports.listVenuesValidator = [
   query("status")
     .optional()
     .isIn(["pending", "approved", "rejected"])
-    .withMessage("status must be pending, approved or rejected"),
+    .withMessage("validation.adminVenuesStatus"),
   search,
   page,
   limit,
@@ -60,7 +60,7 @@ exports.listBookingsValidator = [
   query("status")
     .optional()
     .isIn(["all", "pending", "upcoming", "completed", "cancelled", "rejected"])
-    .withMessage("status must be all, pending, upcoming, completed, cancelled or rejected"),
+    .withMessage("validation.bookingsListStatus"),
   search,
   fromDate,
   toDate,

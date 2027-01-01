@@ -20,12 +20,12 @@ function parseValue(text, type, field) {
   if (type === "number") {
     const number = Number(text);
     if (text === "" || Number.isNaN(number)) {
-      throw new AppError(`${field} must be a number`, 400);
+      throw new AppError("query.notNumber", 400, { field });
     }
     return number;
   }
   if (type === "date" && !/^\d{4}-\d{2}-\d{2}$/.test(text)) {
-    throw new AppError(`${field} must be a date like 2026-12-31`, 400);
+    throw new AppError("query.notDate", 400, { field });
   }
   return text;
 }
@@ -101,7 +101,7 @@ class ApiFeatures {
     const keys = String(this.query.sort || defaultSort).split(",").map((k) => k.trim()).filter(Boolean);
     for (const key of keys) {
       if (!getters[key.replace(/^-/, "")]) {
-        throw new AppError(`You can only sort by: ${Object.keys(getters).join(", ")}`, 400);
+        throw new AppError("query.badSort", 400, { allowed: Object.keys(getters).join(", ") });
       }
     }
 
@@ -145,7 +145,10 @@ class ApiFeatures {
       const allowed = Object.keys(this.list[0]);
       const wrong = fields.filter((f) => !allowed.includes(f));
       if (wrong.length > 0) {
-        throw new AppError(`Unknown field(s): ${wrong.join(", ")}. You can use: ${allowed.join(", ")}`, 400);
+        throw new AppError("query.unknownFields", 400, {
+          wrong: wrong.join(", "),
+          allowed: allowed.join(", "),
+        });
       }
     }
 

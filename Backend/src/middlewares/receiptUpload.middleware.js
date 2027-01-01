@@ -8,7 +8,7 @@ const uploadReceipt = multer({
   fileFilter: (req, file, cb) => {
     const allowed = ["image/jpeg", "image/png", "application/pdf"];
     if (allowed.includes(file.mimetype)) cb(null, true);
-    else cb(new AppError("Receipt must be a JPG, PNG or PDF", 400), false);
+    else cb(new AppError("upload.receiptType", 400), false);
   },
 });
 

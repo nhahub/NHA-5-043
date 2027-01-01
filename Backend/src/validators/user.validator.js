@@ -7,24 +7,24 @@ exports.updateProfileValidator = [
     .optional()
     .trim()
     .isLength({ min: 2, max: 30 })
-    .withMessage("Name must be 2-30 characters"),
+    .withMessage("validation.nameLength30"),
 
   body("email")
     .optional()
     .trim()
     .toLowerCase()
     .isEmail()
-    .withMessage("Invalid email address"),
+    .withMessage("validation.emailInvalid"),
 
   body("phone")
     .optional()
     .trim()
     .isMobilePhone("ar-EG")
-    .withMessage("Phone must be a valid Egyptian mobile number"),
+    .withMessage("validation.phoneInvalid"),
 
   body()
     .custom((value) => ["name", "email", "phone"].some((field) => value[field] !== undefined))
-    .withMessage("Send at least one of: name, email, phone"),
+    .withMessage("validation.profileAtLeastOne"),
 
   validate,
 ];

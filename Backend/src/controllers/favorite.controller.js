@@ -51,34 +51,34 @@ exports.getMyFavorites = async (req, res) => {
     .selectFields()
     .result();
 
-  return sendSuccess(res, { counts, favorites: items }, "favorites fetched", 200, meta);
+  return sendSuccess(res, { counts, favorites: items }, "favorite.fetched", 200, meta);
 };
 
 exports.addFavorite = async (req, res) => {
   const venueId = Number(req.params.venueId);
 
   const venue = await Venue.whereUnique({ id: venueId }).first();
-  if (!venue || !isVisible(venue)) throw new AppError("Venue not found", 404);
+  if (!venue || !isVisible(venue)) throw new AppError("venue.notFound", 404);
 
   try {
     await Favorite.create({ userId: req.user.id, venueId });
   } catch (error) {
     if (isUniqueViolation(error)) {
-      throw new AppError("Venue is already in your favorites", 409);
+      throw new AppError("favorite.alreadyAdded", 409);
     }
     throw error;
   }
 
-  return sendSuccess(res, { venueId, isFavorite: true }, "added to favorites", 201);
+  return sendSuccess(res, { venueId, isFavorite: true }, "favorite.added", 201);
 };
 
 exports.removeFavorite = async (req, res) => {
   const venueId = Number(req.params.venueId);
 
   const favorite = await Favorite.where({ userId: req.user.id, venueId }).first();
-  if (!favorite) throw new AppError("Venue is not in your favorites", 404);
+  if (!favorite) throw new AppError("favorite.notInFavorites", 404);
 
   await Favorite.whereUnique({ id: favorite.id }).delete();
 
-  return sendSuccess(res, { venueId, isFavorite: false }, "removed from favorites");
+  return sendSuccess(res, { venueId, isFavorite: false }, "favorite.removed");
 };

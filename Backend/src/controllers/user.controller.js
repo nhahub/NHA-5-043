@@ -19,13 +19,13 @@ exports.getUserProfile = async (req, res, next) => {
     .first();
 
   if (!user) {
-    return next(new AppError("User not found", 404));
+    return next(new AppError("auth.userNotFound", 404));
   }
 
   return sendSuccess(
     res,
     { user: sanitizeUser(user) },
-    "User profile retrieved successfully",
+    "user.profileFetched",
     200,
   );
 };
@@ -53,7 +53,7 @@ exports.updateUserProfile = async (req, res, next) => {
       .first();
 
     if (existing) {
-      return next(new AppError("Email already exists", 409));
+      return next(new AppError("auth.emailExists", 409));
     }
 
     updates.email = email;
@@ -69,20 +69,20 @@ exports.updateUserProfile = async (req, res, next) => {
     : await query.first();
 
   if (!updatedUser) {
-    return next(new AppError("User not found", 404));
+    return next(new AppError("auth.userNotFound", 404));
   }
 
   return sendSuccess(
     res,
     { user: sanitizeUser(updatedUser) },
-    "User profile updated successfully",
+    "user.profileUpdated",
     200,
   );
 };
 
 exports.uploadProfilePicture = async (req, res, next) => {
   if (!req.file) {
-    return next(new AppError("Profile picture is required", 400));
+    return next(new AppError("user.pictureRequired", 400));
   }
 
   const currentUser = await User.whereUnique({ id: req.user.id })
@@ -90,7 +90,7 @@ exports.uploadProfilePicture = async (req, res, next) => {
     .first();
 
   if (!currentUser) {
-    return next(new AppError("User not found", 404));
+    return next(new AppError("auth.userNotFound", 404));
   }
 
   let publicId;
@@ -102,7 +102,7 @@ exports.uploadProfilePicture = async (req, res, next) => {
     );
     publicId = result.public_id;
   } catch {
-    return next(new AppError("Failed to upload profile picture", 500));
+    return next(new AppError("user.pictureUploadFailed", 500));
   }
 
   let updatedUser;
@@ -127,7 +127,7 @@ exports.uploadProfilePicture = async (req, res, next) => {
   return sendSuccess(
     res,
     { user: sanitizeUser(updatedUser) },
-    "Profile picture uploaded successfully",
+    "user.pictureUploaded",
     200,
   );
 };
@@ -138,7 +138,7 @@ exports.deleteProfilePicture = async (req, res, next) => {
     .first();
 
   if (!user.profilePicture) {
-    return next(new AppError("No profile picture to delete", 400));
+    return next(new AppError("user.noPictureToDelete", 400));
   }
 
   if (user.profilePicturePublicId) {
@@ -146,7 +146,7 @@ exports.deleteProfilePicture = async (req, res, next) => {
       await deleteFromCloudinary(user.profilePicturePublicId);
     } catch {
       return next(
-        new AppError("Failed to delete profile picture from cloud", 500),
+        new AppError("user.pictureDeleteFailed", 500),
       );
     }
   }

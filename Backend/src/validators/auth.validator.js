@@ -1,53 +1,52 @@
 const { body } = require("express-validator");
 
 const validate = require("../middlewares/validateErrors.middleware");
-const AppError = require("../utils/appError");
 
 const name = body("name")
   .trim()
   .notEmpty()
-  .withMessage("Name is required")
+  .withMessage("validation.nameRequired")
   .isLength({ min: 2, max: 30 })
-  .withMessage("Name must be 2-30 characters");
+  .withMessage("validation.nameLength30");
 
 const email = body("email")
   .trim()
   .toLowerCase()
   .notEmpty()
-  .withMessage("Email is required")
+  .withMessage("validation.emailRequired")
   .isEmail()
-  .withMessage("Invalid email address");
+  .withMessage("validation.emailInvalid");
 
 const phone = body("phone")
   .trim()
   .notEmpty()
-  .withMessage("Phone is required")
+  .withMessage("validation.phoneRequired")
   .isMobilePhone("ar-EG")
-  .withMessage("Phone must be a valid Egyptian mobile number");
+  .withMessage("validation.phoneInvalid");
 
 const password = body("password")
   .notEmpty()
-  .withMessage("Password is required")
+  .withMessage("validation.passwordRequired")
   .isLength({ min: 8, max: 20 })
-  .withMessage("Password must be 8-20 characters")
+  .withMessage("validation.passwordLength")
   .matches(/[A-Za-z]/)
-  .withMessage("Password must contain a letter")
+  .withMessage("validation.passwordLetter")
   .matches(/\d/)
-  .withMessage("Password must contain a number");
+  .withMessage("validation.passwordNumber");
 
 const role = body("role")
   .trim()
   .toUpperCase()
   .notEmpty()
-  .withMessage("Role is required")
+  .withMessage("validation.roleRequired")
   .isIn(["PLAYER", "OWNER"])
-  .withMessage("Role must be PLAYER or OWNER");
+  .withMessage("validation.roleInvalid");
 
 exports.registerValidator = [name, email, phone, password, role, validate];
 
 exports.loginValidator = [
   email,
-  body("password").notEmpty().withMessage("Password is required"),
+  body("password").notEmpty().withMessage("validation.passwordRequired"),
   validate,
 ];
 
@@ -57,28 +56,28 @@ exports.verifyResetCodeValidator = [
   body("resetCode")
     .trim()
     .matches(/^\d{6}$/)
-    .withMessage("Code must be 6 digits"),
+    .withMessage("validation.resetCodeFormat"),
   validate,
 ];
 
 exports.changePasswordValidator = [
-  body("currentPassword").notEmpty().withMessage("Current password is required"),
+  body("currentPassword").notEmpty().withMessage("validation.currentPasswordRequired"),
   body("newPassword")
     .notEmpty()
-    .withMessage("New password is required")
+    .withMessage("validation.newPasswordRequired")
     .bail()
     .isLength({ min: 8, max: 20 })
-    .withMessage("New password must be 8-20 characters")
+    .withMessage("validation.newPasswordLength")
     .matches(/[A-Za-z]/)
-    .withMessage("New password must contain a letter")
+    .withMessage("validation.newPasswordLetter")
     .matches(/\d/)
-    .withMessage("New password must contain a number"),
+    .withMessage("validation.newPasswordNumber"),
   body("confirmNewPassword")
     .notEmpty()
-    .withMessage("Confirm new password is required")
+    .withMessage("validation.confirmNewPasswordRequired")
     .bail()
     .custom((value, { req }) => value === req.body.newPassword)
-    .withMessage("New passwords do not match"),
+    .withMessage("auth.newPasswordsMismatch"),
   validate,
 ];
 
@@ -86,12 +85,8 @@ exports.resetPasswordValidator = [
   password,
   body("confirmPassword")
     .notEmpty()
-    .withMessage("Confirm password is required")
-    .custom((value, { req }) => {
-      if (value !== req.body.password) {
-        throw new AppError("Passwords do not match", 400);
-      }
-      return true;
-    }),
+    .withMessage("validation.confirmPasswordRequired")
+    .custom((value, { req }) => value === req.body.password)
+    .withMessage("validation.passwordsMismatch"),
   validate,
 ];

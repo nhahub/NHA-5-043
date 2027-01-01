@@ -9,6 +9,7 @@ require("dotenv").config();
 
 const swaggerSpec = require("./docs/swagger");
 
+const { i18nMiddleware } = require("./config/i18n");
 const AppError = require("./utils/appError");
 const notFound = require("./middlewares/notFound.middleware");
 const errorHandler = require("./middlewares/errorHandler.middleware");
@@ -72,10 +73,14 @@ const allowedOrigins = [
 const corsOptions = {
   origin: (origin, cb) => {
     if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
-    cb(new AppError("Not allowed by CORS", 403));
+    cb(new AppError("common.corsBlocked", 403));
   },
   credentials: true,
 };
+
+// Reads the language (?lng=, "lang" cookie, Accept-Language) and gives every
+// request req.t() and req.language. It comes first so even CORS errors are translated.
+app.use(i18nMiddleware);
 
 app.use(cors(corsOptions));
 

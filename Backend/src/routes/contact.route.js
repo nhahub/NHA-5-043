@@ -11,7 +11,7 @@ router.post(
   rateLimit({
     max: 5,
     windowMinutes: 15,
-    message: "You've sent several messages already. Please wait a few minutes before sending another.",
+    message: "contact.rateLimited",
   }),
   sendMessageValidator,
   sendMessage,

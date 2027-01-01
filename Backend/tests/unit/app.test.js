@@ -43,7 +43,10 @@ describe("basics", () => {
   test("unknown API routes get a JSON 404", async () => {
     const res = await request(app).get("/api/v1/nothing-here");
     expect(res.status).toBe(404);
-    expect(res.body).toEqual({ success: false, error: { message: "Route not found: /api/v1/nothing-here" } });
+    expect(res.body).toEqual({
+      success: false,
+      error: { code: "common.routeNotFound", message: "Route not found: /api/v1/nothing-here" },
+    });
   });
 
   test("sets security headers", async () => {
@@ -172,5 +175,85 @@ describe("contact form rate limit", () => {
     expect(blocked.status).toBe(429);
     expect(blocked.headers["retry-after"]).toBeDefined();
     expect(blocked.body.error.message).toContain("Please wait a few minutes");
+  });
+});
+
+describe("translated error messages", () => {
+  const unknownVenue = () => request(app).get("/api/v1/venues/999");
+
+  test("answers in English by default, with a stable error code", async () => {
+    const res = await unknownVenue();
+    expect(res.status).toBe(404);
+    expect(res.body.error).toEqual({ code: "venue.notFoundById", message: "No venue found with that ID" });
+  });
+
+  test.each([
+    ["the Accept-Language header", (req) => req.set("Accept-Language", "ar-EG,ar;q=0.9,en;q=0.8")],
+    ["the ?lng= query", (req) => req.query({ lng: "ar" })],
+    ["the lang cookie", (req) => req.set("Cookie", "lang=ar")],
+  ])("answers in Arabic when asked through %s", async (_, askForArabic) => {
+    const res = await askForArabic(unknownVenue());
+    expect(res.body.error).toEqual({ code: "venue.notFoundById", message: "لا يوجد ملعب بهذا الرقم" });
+  });
+
+  test("falls back to English for a language it does not have", async () => {
+    const res = await unknownVenue().set("Accept-Language", "fr");
+    expect(res.body.error.message).toBe("No venue found with that ID");
+  });
+});
+
+describe("translated validation errors and success messages", () => {
+  test("lists each bad field with its code and Arabic text", async () => {
+    const res = await request(app)
+      .post("/api/v1/auth/login")
+      .set("Accept-Language", "ar")
+      .send({ email: "nope" });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toEqual({
+      code: "validation.failed",
+      message: "البريد الإلكتروني غير صحيح, كلمة المرور مطلوبة",
+      errors: [
+        { field: "email", code: "validation.emailInvalid", message: "البريد الإلكتروني غير صحيح" },
+        { field: "password", code: "validation.passwordRequired", message: "كلمة المرور مطلوبة" },
+      ],
+    });
+  });
+
+  test("the same errors in English keep the old message text", async () => {
+    const res = await request(app).post("/api/v1/auth/login").send({ email: "nope" });
+
+    expect(res.body.error.message).toBe("Invalid email address, Password is required");
+    expect(res.body.error.errors).toEqual([
+      { field: "email", code: "validation.emailInvalid", message: "Invalid email address" },
+      { field: "password", code: "validation.passwordRequired", message: "Password is required" },
+    ]);
+  });
+
+  test("a venue field error names the field in Arabic", async () => {
+    const res = await request(app)
+      .post("/api/v1/venues")
+      .set("Authorization", tokenFor("OWNER"))
+      .set("Accept-Language", "ar")
+      .send({});
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.errors).toContainEqual({
+      field: "streetAddress",
+      code: "validation.venue.required",
+      message: "حقل عنوان الشارع مطلوب",
+    });
+  });
+
+  test("a success message comes in Arabic", async () => {
+    const res = await request(app).get("/api/v1/venues").query({ lng: "ar" });
+
+    expect(res.status).toBe(200);
+    expect(res.body.message).toBe("تم جلب البيانات بنجاح");
+  });
+
+  test("a message with a value in it is filled in Arabic", async () => {
+    const res = await request(app).get("/api/v1/nothing-here").set("Accept-Language", "ar");
+    expect(res.body.error).toEqual({ code: "common.routeNotFound", message: "المسار غير موجود: /api/v1/nothing-here" });
   });
 });

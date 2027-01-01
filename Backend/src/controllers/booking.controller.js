@@ -70,23 +70,24 @@ async function checkSlot(venueId, date, startTime) {
     .include("photos")
     .first();
   if (!venue || venue.status !== "approved" || !venue.isActive) {
-    throw new AppError("Venue not found", 404);
+    throw new AppError("venue.notFound", 404);
   }
 
   const slot = getSlots(venue).find((s) => s.startTime === startTime);
   if (!slot) {
     throw new AppError(
-      `Invalid time. Venue is open ${venue.openingTime} - ${venue.closingTime}`,
+      "booking.invalidTime",
       400,
+      { opening: venue.openingTime, closing: venue.closingTime },
     );
   }
   if (isPastSlot(date, slot)) {
-    throw new AppError("This time has already passed", 400);
+    throw new AppError("booking.timePassed", 400);
   }
 
   const blocks = await BlockedSlot.where({ venueId: venue.id, date }).all();
   if (isSlotBlocked(slot, blocks, venue)) {
-    throw new AppError("This time is not available", 409);
+    throw new AppError("booking.timeUnavailable", 409);
   }
 
   const existing = await Booking.where({
@@ -95,7 +96,7 @@ async function checkSlot(venueId, date, startTime) {
     startTime,
   }).first();
   if (existing && ACTIVE_STATUSES.includes(existing.status)) {
-    throw new AppError("This slot is already booked", 409);
+    throw new AppError("booking.slotBooked", 409);
   }
 
   return { venue, slot, existing };
@@ -106,7 +107,7 @@ exports.getVenueSlots = async (req, res) => {
 
   const venue = await Venue.whereUnique({ id: Number(req.params.id) }).first();
   if (!venue || venue.status !== "approved" || !venue.isActive) {
-    throw new AppError("Venue not found", 404);
+    throw new AppError("venue.notFound", 404);
   }
 
   const bookings = await Booking.where({
@@ -127,7 +128,7 @@ exports.getVenueSlots = async (req, res) => {
       !isSlotBlocked(slot, blocks, venue),
   }));
 
-  return sendSuccess(res, { price: venue.hourlyPrice, slots }, "slots fetched");
+  return sendSuccess(res, { price: venue.hourlyPrice, slots }, "booking.slotsFetched");
 };
 
 exports.getCheckout = async (req, res) => {
@@ -162,7 +163,7 @@ exports.getCheckout = async (req, res) => {
         recipientName: venue.name,
       },
     },
-    "checkout ready",
+    "booking.checkoutReady",
   );
 };
 
@@ -202,14 +203,14 @@ exports.createBooking = async (req, res) => {
       {
         booking: { ...hideInternalFields(booking), venue: venueSummary(venue) },
       },
-      "booking submitted, waiting for the owner to review your payment",
+      "booking.submitted",
       201,
     );
   } catch (error) {
     deleteFromCloudinary(receipt.public_id).catch(console.error);
 
     if (isUniqueViolation(error)) {
-      throw new AppError("This slot was just booked, please pick another", 409);
+      throw new AppError("booking.slotJustBooked", 409);
     }
     throw error;
   }
@@ -283,7 +284,7 @@ exports.getMyBookings = async (req, res) => {
   return sendSuccess(
     res,
     { stats, counts, bookings: items },
-    "bookings fetched",
+    "common.bookingsFetched",
     200,
     meta,
   );
@@ -293,12 +294,12 @@ exports.getBookingDetails = async (req, res) => {
   const booking = await Booking.whereUnique({ id: Number(req.params.id) })
     .include("venue", (venue) => venue.include("photos"))
     .first();
-  if (!booking) throw new AppError("Booking not found", 404);
+  if (!booking) throw new AppError("booking.notFound", 404);
 
   const isPlayer = booking.playerId === req.user.id;
   const isOwner = booking.venue.ownerId === req.user.id;
   if (!isPlayer && !isOwner && req.user.role !== "ADMIN") {
-    throw new AppError("Booking not found", 404);
+    throw new AppError("booking.notFound", 404);
   }
 
   return sendSuccess(
@@ -314,7 +315,7 @@ exports.getBookingDetails = async (req, res) => {
         },
       },
     },
-    "booking fetched",
+    "booking.fetched",
   );
 };
 
@@ -322,9 +323,9 @@ exports.getVenueBookings = async (req, res) => {
   const venue = await Venue.whereUnique({
     id: Number(req.params.venueId),
   }).first();
-  if (!venue) throw new AppError("Venue not found", 404);
+  if (!venue) throw new AppError("venue.notFound", 404);
   if (req.user.role !== "ADMIN" && venue.ownerId !== req.user.id) {
-    throw new AppError("You are not the owner of this venue", 403);
+    throw new AppError("venue.notOwner", 403);
   }
 
   const bookings = await Booking.where({ venueId: venue.id }).all();
@@ -348,7 +349,7 @@ exports.getVenueBookings = async (req, res) => {
     .selectFields()
     .result();
 
-  return sendSuccess(res, { bookings: items }, "bookings fetched", 200, meta);
+  return sendSuccess(res, { bookings: items }, "common.bookingsFetched", 200, meta);
 };
 
 exports.updateBookingStatus = async (req, res) => {
@@ -357,15 +358,15 @@ exports.updateBookingStatus = async (req, res) => {
   const booking = await Booking.whereUnique({
     id: Number(req.params.id),
   }).first();
-  if (!booking) throw new AppError("Booking not found", 404);
+  if (!booking) throw new AppError("booking.notFound", 404);
 
   const venue = await Venue.whereUnique({ id: booking.venueId }).first();
   if (req.user.role !== "ADMIN" && venue.ownerId !== req.user.id) {
-    throw new AppError("You are not the owner of this venue", 403);
+    throw new AppError("venue.notOwner", 403);
   }
 
   if (booking.status !== "pending") {
-    throw new AppError(`Booking is already ${booking.status}`, 409);
+    throw new AppError("booking.alreadyStatus", 409, { status: booking.status });
   }
 
   const updated = await Booking.whereUnique({ id: booking.id }).update({
@@ -376,6 +377,6 @@ exports.updateBookingStatus = async (req, res) => {
   return sendSuccess(
     res,
     { booking: hideInternalFields(updated) },
-    `booking ${status}`,
+    `booking.updated_${status}`, // booking.updated_confirmed / booking.updated_rejected
   );
 };

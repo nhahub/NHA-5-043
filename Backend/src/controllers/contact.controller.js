@@ -24,7 +24,7 @@ function messageRow(msg) {
 
 async function findMessage(id) {
   const msg = await ContactMessage.whereUnique({ id: Number(id) }).first();
-  if (!msg) throw new AppError("Message not found", 404);
+  if (!msg) throw new AppError("contact.notFound", 404);
   return msg;
 }
 
@@ -45,7 +45,7 @@ exports.sendMessage = async (req, res) => {
   return sendSuccess(
     res,
     { message: { id: msg.id, createdAt: msg.createdAt } },
-    "message sent, our team will get back to you within 24 hours",
+    "contact.sent",
     201,
   );
 };
@@ -69,7 +69,7 @@ exports.listMessages = async (req, res) => {
     .selectFields()
     .result();
 
-  return sendSuccess(res, { counts, messages: items }, "messages fetched", 200, meta);
+  return sendSuccess(res, { counts, messages: items }, "contact.fetched", 200, meta);
 };
 
 exports.updateMessageStatus = async (req, res) => {
@@ -79,7 +79,7 @@ exports.updateMessageStatus = async (req, res) => {
     status: req.body.status,
   });
 
-  return sendSuccess(res, { message: { id: updated.id, status: updated.status } }, `message marked ${updated.status}`);
+  return sendSuccess(res, { message: { id: updated.id, status: updated.status } }, `contact.marked_${updated.status}`);
 };
 
 exports.deleteMessage = async (req, res) => {
